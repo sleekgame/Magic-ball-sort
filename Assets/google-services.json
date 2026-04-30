@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "507403970664",
+    "project_id": "magic-ball-sort---puzzle-82d8f",
+    "storage_bucket": "magic-ball-sort---puzzle-82d8f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:507403970664:android:14a3f2b27dc29de2f973dd",
+        "android_client_info": {
+          "package_name": "com.magic.Ball.Sort.Puzzle.games"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyALQJKY_TtZT-mvA5bh6gbETtrE1r-C1wY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

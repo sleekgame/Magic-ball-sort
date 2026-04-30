@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@string/gcm_defaultSenderId,@string/google_storage_bucket,@string/project_id,@string/google_api_key,@string/google_crash_reporting_api_key,@string/google_app_id">
+  <string name="gcm_defaultSenderId" translatable="false">507403970664</string>
+  <string name="google_storage_bucket" translatable="false">magic-ball-sort---puzzle-82d8f.firebasestorage.app</string>
+  <string name="project_id" translatable="false">magic-ball-sort---puzzle-82d8f</string>
+  <string name="google_api_key" translatable="false">AIzaSyALQJKY_TtZT-mvA5bh6gbETtrE1r-C1wY</string>
+  <string name="google_crash_reporting_api_key" translatable="false">AIzaSyALQJKY_TtZT-mvA5bh6gbETtrE1r-C1wY</string>
+  <string name="google_app_id" translatable="false">1:507403970664:android:14a3f2b27dc29de2f973dd</string>
+</resources>
