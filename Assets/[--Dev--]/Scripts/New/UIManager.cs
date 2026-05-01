@@ -53,7 +53,7 @@ Debug.Log("VVV Subscribing to Banner UI Events");
                                 //     height
                                 // );
 
-                                bottomUIContainer.padding.top = -120; // Adjust this value as needed based on your banner height and design
+                                bottomUIContainer.padding.top = -140; // Adjust this value as needed based on your banner height and design
                                   
 
                                  Debug.Log($"VVV Adjusted bottom UI padding for banner: {bottomUIContainer.padding.bottom}px");
