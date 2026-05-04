@@ -386,14 +386,26 @@ public class GameStartupManager : MonoBehaviour
         };
     }
 
-    public void ShowInterstitial()
+    public void ShowInterstitial(Action action = null)
     {
         Debug.Log("Attempting to show Interstitial Ad...");
         if (interstitial != null && interstitial.CanShowAd())
         {
             Debug.Log("Showing Interstitial Ad...");
             interstitial.Show();
+
+            interstitial.OnAdFullScreenContentClosed += () =>
+            {
+                interstitial = null;
             Invoke(nameof(LoadInterstitial), 2f);
+                
+                action?.Invoke();
+            };
+        }
+        else
+        {
+            Invoke(nameof(LoadInterstitial), 2f);
+            action?.Invoke();
         }
     }
 

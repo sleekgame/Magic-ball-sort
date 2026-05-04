@@ -376,13 +376,16 @@ namespace Gameplay
             StaticData.GameCoin += UIManager.GameRewardCoin;
             goldTxt.text = StaticData.GameCoin.ToString();
 
-            UIManager.Instance.Sleek_Load_NextLevel();
             if (SleekLevelManager.Instance.Level.Number >= GameStartupManager.Instance.configData.AdSetting.LevelCound_On_Ads_Start)
             {
                 int i = Random.Range(0, 20);
 
-                if (i < 10)
-                    GameStartupManager.Instance.ShowInterstitial(); //
+                    GameStartupManager.Instance.ShowInterstitial(() => UIManager.Instance.Sleek_Load_NextLevel());
+            }
+            else
+            {
+                    UIManager.Instance.Sleek_Load_NextLevel();
+                
             }
         }
 

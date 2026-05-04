@@ -3,6 +3,8 @@ using UnityEngine;
 using UnityEngine.UI;
 using Gameplay;
 using MoreMountains.NiceVibrations;
+using System.Collections.Generic;
+using System.Collections;
 
 public class SleekGamePlayPanel : MonoBehaviour
 {
@@ -87,20 +89,33 @@ public class SleekGamePlayPanel : MonoBehaviour
      
         GameStartupManager.Instance.ShowRewarded(() =>
        {
-           SleekResourceManager.CompleteLevel(SleekLevelManager.Instance.GameMode, SleekLevelManager.Instance.Level.Number);
-           UIManager.Instance.Sleek_Load_NextLevel();
+           StartCoroutine(SkipLevelCorotutin());
        });
        
     }
 
+    IEnumerator SkipLevelCorotutin()
+    {
+        
+        yield return new WaitForEndOfFrame();
+        SleekResourceManager.CompleteLevel(SleekLevelManager.Instance.GameMode, SleekLevelManager.Instance.Level.Number);
+        UIManager.Instance.Sleek_Load_NextLevel();
+    }
+
     public void SleekOnClickMenu()
     {
+
         if (StaticData.IsSleekVibrationEnabled)
            MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
 
+           GameStartupManager.Instance.ShowInterstitial(() =>
+           {
         StaticData.BtnClickSoundAction?.Invoke();
+               SleekGameManager.SleekLoadScene("Home");
+           });
 
-        SleekGameManager.SleekLoadScene("Home");
+
+        // SleekGameManager.SleekLoadScene("Home");
     }
 
     private void Update()
