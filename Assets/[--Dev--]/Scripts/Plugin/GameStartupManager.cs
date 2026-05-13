@@ -529,7 +529,7 @@ public class GameStartupManager : MonoBehaviour
 
     void OnApplicationPause(bool pause)
     {
-        if (!pause)
+        if (!pause && adsReady)
         {
             Invoke(nameof(ShowAdIfAvailable), 0.5f);
         }
