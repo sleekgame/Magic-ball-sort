@@ -22,7 +22,7 @@ public class DailyRewardManager : MonoBehaviour
 
 
     // Internal State
-    private int currentStreak;[SerializeField]CoinAnimationHelper coinAnimationHelper;
+    private int currentStreak; [SerializeField] CoinAnimationHelper coinAnimationHelper;
     private DateTime lastClaimTime;
 
     // Data Keys
@@ -46,24 +46,26 @@ public class DailyRewardManager : MonoBehaviour
         if (autoOpenIfReady && CanClaimToday() && StaticData.FirstPlayed == 1)
         {
             // OpenRewardWindow();
-              DOVirtual.DelayedCall(.25f, () =>
-            UIManager.i.DailyRewardBtn(true)
-                );
+            DOVirtual.DelayedCall(.25f, () =>
+          UIManager.i.DailyRewardBtn(true)
+              );
         }
         else
         {
             // If we don't auto-open, ensure panel is hidden
             if (uiPanel) uiPanel.SetActive(false);
+            // 6. Show Splash Ad (Only once per day)
+            GameStartupManager.Instance.ShowSplashAd();
         }
     }
 
     // --- PUBLIC: Call this from your "Daily Reward" Menu Button ---
     public void OpenRewardWindow()
     {
-            StaticData.BtnClickSoundAction?.Invoke();
+        StaticData.BtnClickSoundAction?.Invoke();
 
         if (StaticData.IsSleekVibrationEnabled)
-               MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
+            MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
         if (uiPanel != null)
         {
             uiPanel.SetActive(true);
@@ -74,10 +76,10 @@ public class DailyRewardManager : MonoBehaviour
 
     public void CloseRewardWindow()
     {
-            StaticData.BtnClickSoundAction?.Invoke();
+        StaticData.BtnClickSoundAction?.Invoke();
 
         if (StaticData.IsSleekVibrationEnabled)
-               MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
+            MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
         if (uiPanel != null) uiPanel.SetActive(false);
     }
 
@@ -177,7 +179,7 @@ public class DailyRewardManager : MonoBehaviour
 
     public void OnClaimButtonPressed()
     {
-            StaticData.BtnClickSoundAction?.Invoke();
+        StaticData.BtnClickSoundAction?.Invoke();
 
         if (!CanClaimToday()) return;
         StartCoroutine(CollectRewardRoutine());
@@ -191,7 +193,7 @@ public class DailyRewardManager : MonoBehaviour
         //if (audioSource && claimSound) audioSource.PlayOneShot(claimSound);
 
         // 2. Play Particles at the current slot position
-     
+
         // 3. Animate the Slot (Punch effect)
         Transform targetSlot = rewardSlots[currentStreak].transform;
         Vector3 originalScale = targetSlot.localScale;
@@ -218,32 +220,35 @@ public class DailyRewardManager : MonoBehaviour
         if (currentStreak >= 7) currentStreak = 0;
         PlayerPrefs.SetInt(STREAK_KEY, currentStreak);
 
+        // 6. Show Splash Ad (Only once per day)
+        GameStartupManager.Instance.ShowSplashAd();
+
         // ---> 3.5 PLAY COIN ANIMATION HELPER <---
         if (coinAnimationHelper != null)
         {
             // Pass the slot's position and the amount of gold
             coinAnimationHelper.PlayCoinAnimation(targetSlot.position, reward);
-            
+
             // Optional: Wait for coins to finish flying before updating the UI number
-            yield return new WaitForSeconds(1.0f); 
+            yield return new WaitForSeconds(1.0f);
         }
 
-        // 6. Refresh UI to show "Claimed" state
+        // 7. Refresh UI to show "Claimed" state
         UpdateUI_VisualsOnly();
 
         yield return new WaitForSeconds(0.5f); // Wait a bit so user sees the checkmark
 
-        // 7. Close Window (Optional - some games keep it open)
+        // 8. Close Window (Optional - some games keep it open)
         // CloseRewardWindow(); 
     }
 
     private void AddGold(int amount)
     {
-       StaticData.GameCoin += amount;
+        StaticData.GameCoin += amount;
         StaticData.CoinTxtUpdateAction?.Invoke();
     }
 
-    
+
 
     [ContextMenu("Reset Save Data")]
     public void ResetData()

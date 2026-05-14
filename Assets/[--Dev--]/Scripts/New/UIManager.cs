@@ -35,7 +35,7 @@ namespace MainMenu
             StaticData.MassageAction += ShowMassage;
             StaticData.CoinTxtUpdateAction += CointxtUpadte;
 
-Debug.Log("VVV Subscribing to Banner UI Events");
+            Debug.Log("VVV Subscribing to Banner UI Events");
             GameStartupManager.OnBannerUiShow += () =>
                         {
                             Debug.Log("VVV Banner UI Show Event Triggered");
@@ -54,17 +54,17 @@ Debug.Log("VVV Subscribing to Banner UI Events");
                                 // );
 
                                 bottomUIContainer.padding.top = -140; // Adjust this value as needed based on your banner height and design
-                                  
 
-                                 Debug.Log($"VVV Adjusted bottom UI padding for banner: {bottomUIContainer.padding.bottom}px");
+
+                                Debug.Log($"VVV Adjusted bottom UI padding for banner: {bottomUIContainer.padding.bottom}px");
                             }
                         };
             GameStartupManager.OnBannerUiHide += () =>
             {
-            //     bottomUIContainer.offsetMin = new Vector2(
-            //    bottomUIContainer.offsetMin.x,
-            //    0);
-                                bottomUIContainer.padding.top = -70; // Adjust this value as needed based on your banner height and design
+                //     bottomUIContainer.offsetMin = new Vector2(
+                //    bottomUIContainer.offsetMin.x,
+                //    0);
+                bottomUIContainer.padding.top = -70; // Adjust this value as needed based on your banner height and design
 
             };
             CointxtUpadte();
@@ -158,9 +158,10 @@ Debug.Log("VVV Subscribing to Banner UI Events");
                 MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
 
             if (IsOn)
-            {
                 EnablePopup(PanelStat.SettingPopup, true);
-            }
+            else
+                AdClickManager.RegisterClick();
+
 
             RunPopupAnimation(m_settingsTrans, IsOn, () =>
             {
@@ -188,7 +189,11 @@ Debug.Log("VVV Subscribing to Banner UI Events");
                 Spinner.transform.DOScale(.5f, .3f).SetEase(Ease.OutBack);
             }
             else
+            {
+                AdClickManager.RegisterClick();
+
                 Spinner.transform.DOScale(0, .3f).SetEase(Ease.InBack);
+            }
 
             RunPopupAnimation(m_spinnerTrans, IsOn, () =>
             {
@@ -211,6 +216,9 @@ Debug.Log("VVV Subscribing to Banner UI Events");
 
             if (IsOn)
                 EnablePopup(PanelStat.DailyRewardPopup, IsOn);
+            else
+                AdClickManager.RegisterClick();
+
 
             RunPopupAnimation(m_daliyRewardModeTrans, IsOn, () =>
             {
@@ -233,6 +241,8 @@ Debug.Log("VVV Subscribing to Banner UI Events");
 
         public void CoinBack_btnClick()
         {
+                AdClickManager.RegisterClick();
+
             if (StaticData.IsSleekVibrationEnabled)
                 MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
             StaticData.BtnClickSoundAction?.Invoke();
@@ -256,6 +266,8 @@ Debug.Log("VVV Subscribing to Banner UI Events");
 
         public void ShopBack_btnClick()
         {
+            AdClickManager.RegisterClick();
+
             if (StaticData.IsSleekVibrationEnabled)
                 MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
             StaticData.BtnClickSoundAction?.Invoke();
@@ -268,6 +280,8 @@ Debug.Log("VVV Subscribing to Banner UI Events");
         // ======== Level panel ========
         public void LevelScreen_BackButton()
         {
+            AdClickManager.RegisterClick();
+
             if (StaticData.IsSleekVibrationEnabled)
                 MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
             StaticData.BtnClickSoundAction?.Invoke();

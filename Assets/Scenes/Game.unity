@@ -2382,7 +2382,7 @@ GameObject:
   - component: {fileID: 417155634}
   - component: {fileID: 417155635}
   m_Layer: 5
-  m_Name: Pause Button
+  m_Name: Home Btn
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9573,7 +9573,7 @@ MonoBehaviour:
   _width: 100
   _height: 100
   _angle: 45
-  _length: 1041.5411
+  _length: 978.29315
   _fitRect: 1
   _emitOnSurface: 1
   _emitterThickness: 0

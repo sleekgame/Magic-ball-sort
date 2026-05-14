@@ -617,4 +617,45 @@ public class GameStartupManager : MonoBehaviour
 
         return true;
     }
+
+    #region Splash Ad (Daily Reward)
+    private const string SPLASH_AD_KEY = "LastSplashAdDate";
+
+    public void ShowSplashAd(Action onAdComplete = null)
+    {
+        // Check if splash ad has already been shown today
+        if (!CanShowSplashAd())
+        {
+            Debug.Log("Splash ad already shown today");
+            onAdComplete?.Invoke();
+            return;
+        }
+
+        // Show the interstitial ad
+        ShowInterstitial(() =>
+        {
+            // Mark that splash ad has been shown today
+            PlayerPrefs.SetString(SPLASH_AD_KEY, DateTime.Now.Date.ToString("yyyy-MM-dd"));
+            PlayerPrefs.Save();
+            
+            Debug.Log("Splash ad shown and marked as shown today");
+            onAdComplete?.Invoke();
+        });
+    }
+
+    private bool CanShowSplashAd()
+    {
+        string lastShownDate = PlayerPrefs.GetString(SPLASH_AD_KEY, "");
+        
+        if (string.IsNullOrEmpty(lastShownDate))
+            return true; // First time, can show
+
+        if (!DateTime.TryParse(lastShownDate, out DateTime lastDate))
+            return true; // Invalid date, can show
+
+        // Check if different day
+        return DateTime.Now.Date > lastDate.Date;
+    }
+
+    #endregion
 }
