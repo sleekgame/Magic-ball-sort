@@ -42,6 +42,14 @@ public class SleekBall : MonoBehaviour
         }
     }
 
+    private IEnumerator MoveBallEnumerator(float delay, params Vector2[] targetPath)
+    {
+        if (delay > 0)
+            yield return new WaitForSeconds(delay);
+
+        yield return MoveBallEnumerator(targetPath);
+    }
+
     public void Move(params Vector2[] targetPath)
     {
         if (targetPath.Length == 0)
@@ -51,6 +59,15 @@ public class SleekBall : MonoBehaviour
 
         StopAllCoroutines();
         StartCoroutine(MoveBallEnumerator(targetPath));
+    }
+
+    public void MoveWithDelay(float delay, params Vector2[] targetPath)
+    {
+        if (targetPath.Length == 0)
+            return;
+
+        StopAllCoroutines();
+        StartCoroutine(MoveBallEnumerator(delay, targetPath));
     }
 }
 

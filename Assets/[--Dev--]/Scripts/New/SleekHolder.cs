@@ -7,6 +7,7 @@ public class SleekHolder : MonoBehaviour, Sleek_IInitializable<IEnumerable<Sleek
 {
     [SerializeField] private int Sleek_Max_Balls;
     [SerializeField] private float Sleek_Ball_Radius;
+    [SerializeField] private float Sleek_MultiBallMoveDelay = 0.1f;
 
     [SerializeField] private AudioClip Sleek_popClip, Sleek_putClip;
 
@@ -14,6 +15,7 @@ public class SleekHolder : MonoBehaviour, Sleek_IInitializable<IEnumerable<Sleek
     private bool Sleek_isPending;
 
     public bool IsFull => Sleek_balls.Count >= Sleek_Max_Balls;
+    public int Sleek_FreeSpace => Mathf.Max(0, Sleek_Max_Balls - Sleek_balls.Count);
     public SleekBall Sleek_TopBall => Sleek_balls.LastOrDefault();
     public IEnumerable<SleekBall> Sleek_Balls => Sleek_balls;
 
@@ -77,6 +79,36 @@ public class SleekHolder : MonoBehaviour, Sleek_IInitializable<IEnumerable<Sleek
         return ball;
     }
 
+    public int Sleek_GetTopSameGroupCount()
+    {
+        var topBall = Sleek_TopBall;
+        if (topBall == null)
+            return 0;
+
+        var count = 0;
+        for (var i = Sleek_balls.Count - 1; i >= 0; i--)
+        {
+            if (Sleek_balls[i].GroupId != topBall.GroupId)
+                break;
+
+            count++;
+        }
+
+        return count;
+    }
+
+    public List<SleekBall> Sleek_RemoveTopBalls(int count)
+    {
+        if (count <= 0 || count > Sleek_balls.Count)
+            throw new InvalidOperationException();
+
+        var balls = Sleek_balls.GetRange(Sleek_balls.Count - count, count);
+        Sleek_balls.RemoveRange(Sleek_balls.Count - count, count);
+        Sleek_PendingBall = null;
+        Sleek_Is_Pending = false;
+        return balls;
+    }
+
     public void Sleek_Move(SleekBall ball)
     {
         if (Sleek_Is_Pending)
@@ -86,6 +118,43 @@ public class SleekHolder : MonoBehaviour, Sleek_IInitializable<IEnumerable<Sleek
         Sleek_PlayClipIfCan(Sleek_putClip);
         Sleek_balls.Add(ball);
         ball.Move(Sleek_PendingPoint + Vector2.up * 0.1f, Sleek_GetBallPosition(Sleek_balls.Count - 1));
+    }
+
+    public void Sleek_Move(IEnumerable<SleekBall> balls)
+    {
+        Sleek_Move(balls, null);
+    }
+
+    public void Sleek_Move(IEnumerable<SleekBall> balls, Vector2? sourceExitPoint)
+    {
+        if (Sleek_Is_Pending)
+        {
+            Sleek_Is_Pending = false;
+        }
+
+        var list = balls.ToList();
+        if (list.Count == 0)
+            return;
+
+        Sleek_PlayClipIfCan(Sleek_putClip);
+        list.Reverse();
+
+        var targetTopPoint = Sleek_PendingPoint + Vector2.up * 0.1f;
+        for (var i = 0; i < list.Count; i++)
+        {
+            var ball = list[i];
+            var delay = Sleek_MultiBallMoveDelay * i;
+            Sleek_balls.Add(ball);
+
+            if (sourceExitPoint.HasValue)
+            {
+                ball.MoveWithDelay(delay, sourceExitPoint.Value, targetTopPoint, Sleek_GetBallPosition(Sleek_balls.Count - 1));
+            }
+            else
+            {
+                ball.MoveWithDelay(delay, targetTopPoint, Sleek_GetBallPosition(Sleek_balls.Count - 1));
+            }
+        }
     }
 
 

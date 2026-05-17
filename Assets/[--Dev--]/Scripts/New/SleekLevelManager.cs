@@ -76,7 +76,7 @@ public class SleekLevelManager : MonoBehaviour
             return;
 
         var moveData = Sleek_undoStack.Pop();
-        MoveBallFromOneToAnother(moveData.SleekToHolder, moveData.SleekFromHolder);
+        MoveBallFromOneToAnother(moveData.SleekToHolder, moveData.SleekFromHolder, moveData.SleekBallCount);
     }
 
     private void Update()
@@ -104,20 +104,22 @@ public class SleekLevelManager : MonoBehaviour
 
         if (pendingHolder != null && pendingHolder != holder)
         {
-            if (holder.Sleek_TopBall == null || (pendingHolder.Sleek_TopBall.GroupId == holder.Sleek_TopBall.GroupId && !holder.IsFull))
+            var ballCount = SleekGetMovableBallCount(pendingHolder, holder);
+            if (ballCount > 0)
             {
                 Sleek_undoStack.Push(new SleekMoveData
                 {
                     SleekFromHolder = pendingHolder,
                     SleekToHolder = holder,
-                    SleekBall = pendingHolder.Sleek_TopBall
+                    SleekBall = pendingHolder.Sleek_TopBall,
+                    SleekBallCount = ballCount
                 });
                 Debug.Log("BALL DOWN");
 
                 if (StaticData.IsSleekVibrationEnabled)
                      MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
 
-                MoveBallFromOneToAnother(pendingHolder, holder);
+                MoveBallFromOneToAnother(pendingHolder, holder, ballCount);
 
             }
             else
@@ -135,8 +137,27 @@ public class SleekLevelManager : MonoBehaviour
 
     private void MoveBallFromOneToAnother(SleekHolder fromHolder, SleekHolder toHolder)
     {
-        toHolder.Sleek_Move(fromHolder.Sleek_RemoveTopBall());
+        MoveBallFromOneToAnother(fromHolder, toHolder, 1);
+    }
+
+    private void MoveBallFromOneToAnother(SleekHolder fromHolder, SleekHolder toHolder, int ballCount)
+    {
+        var sourceExitPoint = fromHolder.Sleek_PendingPoint;
+        toHolder.Sleek_Move(fromHolder.Sleek_RemoveTopBalls(ballCount), sourceExitPoint);
         SleekCheckAndGameOver();
+    }
+
+    private int SleekGetMovableBallCount(SleekHolder fromHolder, SleekHolder toHolder)
+    {
+        var fromTopBall = fromHolder.Sleek_TopBall;
+        if (fromTopBall == null || toHolder.Sleek_FreeSpace <= 0)
+            return 0;
+
+        var toTopBall = toHolder.Sleek_TopBall;
+        if (toTopBall != null && toTopBall.GroupId != fromTopBall.GroupId)
+            return 0;
+
+        return Mathf.Min(fromHolder.Sleek_GetTopSameGroupCount(), toHolder.Sleek_FreeSpace);
     }
 
     private void SleekCheckAndGameOver()
@@ -232,6 +253,7 @@ public class SleekLevelManager : MonoBehaviour
         public SleekHolder SleekFromHolder { get; set; }
         public SleekHolder SleekToHolder { get; set; }
         public SleekBall SleekBall { get; set; }
+        public int SleekBallCount { get; set; }
     }
 }
 
