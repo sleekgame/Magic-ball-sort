@@ -20,6 +20,7 @@ public class NotificationHandler : MonoBehaviour
 
     public void Init()
     {
+        Application.runInBackground = false;
         CancelAllNotifications();
     }
 
@@ -37,6 +38,7 @@ public class NotificationHandler : MonoBehaviour
 
     private void Start()
     {
+        Debug.Log("NotificationHandler initialized.");
         if (!PlayerPrefs.HasKey(INSTALL_DATE_KEY))
         {
             PlayerPrefs.SetString(INSTALL_DATE_KEY, DateTime.Now.ToString("O"));
@@ -49,6 +51,8 @@ public class NotificationHandler : MonoBehaviour
         if (pause)
         {
             int daysSinceInstall = GetDaysSinceInstall();
+
+            Debug.Log($"App paused. Days since install: {daysSinceInstall}");
 
             if (daysSinceInstall == 0)
             {
@@ -135,7 +139,7 @@ public class NotificationHandler : MonoBehaviour
         notification.FireTime = fireTime;
         notification.Style = NotificationStyle.BigTextStyle;
         notification.ShouldAutoCancel = true;
-        notification.SmallIcon = "icon_0"; 
+        notification.SmallIcon = "icon_0";
         notification.IntentData = $"{day}_{contentIndex}";
         AndroidNotificationCenter.SendNotificationWithExplicitID(notification, "ball_sort_channel", id);
 #endif
@@ -159,6 +163,8 @@ public class NotificationHandler : MonoBehaviour
         };
         iOSNotificationCenter.ScheduleNotification(notif);
 #endif
+
+        Debug.Log($"Scheduled Notification: {title} at {fireTime}");
     }
 
     NotificationContent GetNotificationContent(int dayOfWeek, TimeSlot slot)
