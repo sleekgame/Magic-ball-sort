@@ -36842,7 +36842,7 @@ MonoBehaviour:
     State: 7
     Panel: {fileID: 430455737}
   VersionCodetxt: {fileID: 1845791359}
-  BuildCode: 31
+  BuildCode: 34
   CoinText: {fileID: 1156208124}
   Massageobj: {fileID: 849880156}
   MassageTxt: {fileID: 1800515056}

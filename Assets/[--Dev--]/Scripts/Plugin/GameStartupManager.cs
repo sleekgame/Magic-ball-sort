@@ -67,7 +67,7 @@ public class GameStartupManager : MonoBehaviour
 
     public static float GetBannerHight() => Instance.banner.GetHeightInPixels();
 
-    void Awake()
+    public bool IsCheckGameUpdate;    void Awake()
     {
         if (Instance == null)
         {
@@ -111,12 +111,12 @@ public class GameStartupManager : MonoBehaviour
 
 
 
-        // if (HasInternet())
-        // {
-        //     Debug.Log("<color=Green>Checking for game updates...</color>");
-        //     appUpdateManager = new AppUpdateManager();
-        //     CheckForUpdate();
-        // }
+        if (HasInternet() && IsCheckGameUpdate)
+        {
+            Debug.Log("<color=Green>Checking for game updates...</color>");
+            appUpdateManager = new AppUpdateManager();
+            CheckForUpdate();
+        }
 
 
         yield return new WaitForEndOfFrame();
@@ -216,7 +216,7 @@ public class GameStartupManager : MonoBehaviour
     {
         appUpdateManager.StartUpdate(
             info,
-            AppUpdateOptions.FlexibleAppUpdateOptions()
+            AppUpdateOptions.ImmediateAppUpdateOptions()
         );
     }
 
