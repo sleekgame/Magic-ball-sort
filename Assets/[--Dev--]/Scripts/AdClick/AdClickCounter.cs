@@ -2,7 +2,7 @@ using UnityEngine;
 
 public static class AdClickManager
 {
-    private const int CLICKS_REQUIRED = 3;
+    private const int CLICKS_REQUIRED = 5;
     private static int clickCount = 0;
 
     public static void RegisterClick()
