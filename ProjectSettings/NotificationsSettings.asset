@@ -35,20 +35,12 @@
                 "UnityNotificationAndroidCustomActivityString"
             ],
             "m_Values": [
-                "True",
+                "False",
                 "-1",
                 "False",
                 "com.unity3d.player.UnityPlayerActivity"
             ]
         },
-        "DrawableResources": [
-            {
-                "Id": "icon_0",
-                "Type": 0,
-                "Asset": {
-                    "instanceID": 0
-                }
-            }
-        ]
+        "DrawableResources": []
     }
 }

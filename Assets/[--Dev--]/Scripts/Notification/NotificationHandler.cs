@@ -1,5 +1,7 @@
 using System;
 using UnityEngine;
+using UnityEngine.Android;
+
 #if UNITY_IOS
 using Unity.Notifications.iOS;
 #endif
@@ -38,7 +40,11 @@ public class NotificationHandler : MonoBehaviour
 
     private void Start()
     {
-        Debug.Log("NotificationHandler initialized.");
+
+if (!Permission.HasUserAuthorizedPermission("android.permission.POST_NOTIFICATIONS"))
+{
+    Permission.RequestUserPermission("android.permission.POST_NOTIFICATIONS");
+}        Debug.Log("NotificationHandler initialized.");
         if (!PlayerPrefs.HasKey(INSTALL_DATE_KEY))
         {
             PlayerPrefs.SetString(INSTALL_DATE_KEY, DateTime.Now.ToString("O"));

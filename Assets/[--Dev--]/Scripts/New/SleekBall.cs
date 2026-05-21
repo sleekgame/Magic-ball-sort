@@ -10,7 +10,9 @@ public class SleekBall : MonoBehaviour
 {
     [SerializeField] private int Sleek_groupId;
     [SerializeField] private SpriteRenderer Sleek_renderer;
-        [SerializeField] private BallSkins[] _ballSkins;
+        [SerializeField] private Sprite[] _ballSkins;
+
+        
     public int GroupId
     {
         get => Sleek_groupId;
@@ -18,7 +20,7 @@ public class SleekBall : MonoBehaviour
         {
             Sleek_groupId = value;
 
-                Sleek_renderer.sprite = _ballSkins[StaticData.CurrantBallIndex]._groupSprites[value];
+                Sleek_renderer.sprite = _ballSkins[value];
             
         }
     }
@@ -55,8 +57,6 @@ public class SleekBall : MonoBehaviour
         if (targetPath.Length == 0)
             return;
             
-           
-
         StopAllCoroutines();
         StartCoroutine(MoveBallEnumerator(targetPath));
     }
@@ -71,9 +71,3 @@ public class SleekBall : MonoBehaviour
     }
 }
 
-[Serializable]
-public class BallSkins
-{
-       public Sprite[] _groupSprites = new Sprite[0];
-    
-}
