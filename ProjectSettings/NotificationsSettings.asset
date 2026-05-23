@@ -43,8 +43,8 @@
         },
         "DrawableResources": [
             {
-                "Id": "icon_1",
-                "Type": 1,
+                "Id": "icon_0",
+                "Type": 0,
                 "Asset": {
                     "fileID": 2800000,
                     "guid": "420569381c5e54ebb89a1729791222f5",

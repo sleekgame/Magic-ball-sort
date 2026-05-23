@@ -35750,12 +35750,12 @@ GameObject:
   m_Component:
   - component: {fileID: 1534147871}
   m_Layer: 5
-  m_Name: Ball Items
+  m_Name: Theme Items
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1534147871
 RectTransform:
   m_ObjectHideFlags: 0
@@ -35773,8 +35773,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -194.84033}
-  m_SizeDelta: {x: 0, y: -389.68}
+  m_AnchoredPosition: {x: 0, y: -194.84021}
+  m_SizeDelta: {x: 0, y: -389.68033}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!224 &1536269912 stripped
 RectTransform:
