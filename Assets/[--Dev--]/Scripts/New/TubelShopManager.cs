@@ -2,7 +2,9 @@ using System;
 using System.Collections;
 using MoreMountains.NiceVibrations;
 using TMPro;
+using UnityEngine.UI;
 using UnityEngine;
+using System.Collections.Generic;
 
 public class TubelShopManager : MonoBehaviour
 {
@@ -226,3 +228,13 @@ public class TubelShopManager : MonoBehaviour
 
     #endregion
 }
+
+[Serializable]
+public class Buttons
+{
+    public List<GameObject> LockButtons;
+    public List<GameObject> UnselectedButtons;
+    public List<GameObject> USEButtons;
+    public int[] ItemPrice;
+}
+

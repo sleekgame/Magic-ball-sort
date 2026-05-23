@@ -142,8 +142,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 100
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: fd7aba7ccc9934ca183857a96a74bfef, type: 2}
-  m_sharedMaterial: {fileID: 7908499825950019370, guid: fd7aba7ccc9934ca183857a96a74bfef, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -178,6 +178,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -431,8 +432,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: a6d6bdd3fc84a485ead76365ecf4b90c, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: e6e816108d39c4f98af4c68de43c67a2, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -459,3 +460,4 @@ MonoBehaviour:
   _sleekFillImg: {fileID: 501503758037878630}
   _sleekUnlockSprite: {fileID: 21300000, guid: a6d6bdd3fc84a485ead76365ecf4b90c, type: 3}
   _sleekLockSprite: {fileID: 21300000, guid: 60eedfb312167423a95fa3adfad1705c, type: 3}
+  _currantSprite: {fileID: 0}
