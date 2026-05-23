@@ -16,13 +16,12 @@ public class NotificationHandler : MonoBehaviour
     public enum TimeSlot
     {
         Morning_11_30,
-        Evening_18_30, // 06:30 PM
-        Night_21_00    // 09:00 PM
+        Evening_18_30,
+        Night_21_00
     }
 
     public void Init()
     {
-        Application.runInBackground = false;
         CancelAllNotifications();
     }
 
@@ -34,31 +33,59 @@ public class NotificationHandler : MonoBehaviour
 #elif UNITY_IOS
         iOSNotificationCenter.RemoveAllScheduledNotifications();
         iOSNotificationCenter.RemoveAllDeliveredNotifications();
-        iOSNotificationCenter.ApplicationBadge = 0; 
+        iOSNotificationCenter.ApplicationBadge = 0;
 #endif
     }
 
     private void Start()
     {
+        Application.runInBackground = false;
 
-if (!Permission.HasUserAuthorizedPermission("android.permission.POST_NOTIFICATIONS"))
-{
-    Permission.RequestUserPermission("android.permission.POST_NOTIFICATIONS");
-}        Debug.Log("NotificationHandler initialized.");
         if (!PlayerPrefs.HasKey(INSTALL_DATE_KEY))
         {
-            PlayerPrefs.SetString(INSTALL_DATE_KEY, DateTime.Now.ToString("O"));
+            PlayerPrefs.SetString(INSTALL_DATE_KEY, DateTime.Now.Date.ToString("o"));
             PlayerPrefs.Save();
         }
+
+#if UNITY_ANDROID
+        using (var version = new AndroidJavaClass("android.os.Build$VERSION"))
+        {
+            int sdkInt = version.GetStatic<int>("SDK_INT");
+            if (sdkInt >= 33)
+            {
+                if (!Permission.HasUserAuthorizedPermission("android.permission.POST_NOTIFICATIONS"))
+                {
+                    Permission.RequestUserPermission("android.permission.POST_NOTIFICATIONS");
+                    return;
+                }
+            }
+        }
+#endif
     }
 
     void OnApplicationPause(bool pause)
     {
+        Debug.Log($"OnApplicationPause called with pause={pause}");
         if (pause)
         {
-            int daysSinceInstall = GetDaysSinceInstall();
+            // FIX 4: Check permission before scheduling on Android
+#if UNITY_ANDROID
+            using (var version = new AndroidJavaClass("android.os.Build$VERSION"))
+            {
+                int sdkInt = version.GetStatic<int>("SDK_INT");
+                if (sdkInt >= 33)
+                {
+                    if (!Permission.HasUserAuthorizedPermission("android.permission.POST_NOTIFICATIONS"))
+                    {
+                        Debug.LogWarning("Notification permission not granted. Skipping schedule.");
+                        return;
+                    }
+                }
+            }
+#endif
 
-            Debug.Log($"App paused. Days since install: {daysSinceInstall}");
+            int daysSinceInstall = GetDaysSinceInstall();
+            Debug.Log($" App paused. Days since install: {daysSinceInstall}");
 
             if (daysSinceInstall == 0)
             {
@@ -75,6 +102,7 @@ if (!Permission.HasUserAuthorizedPermission("android.permission.POST_NOTIFICATIO
 
     private int GetDaysSinceInstall()
     {
+        // FIX 3: This now works correctly because Start() saves the install date
         if (!PlayerPrefs.HasKey(INSTALL_DATE_KEY)) return 0;
         DateTime installDate = DateTime.Parse(PlayerPrefs.GetString(INSTALL_DATE_KEY));
         return (DateTime.Now.Date - installDate.Date).Days;
@@ -82,7 +110,6 @@ if (!Permission.HasUserAuthorizedPermission("android.permission.POST_NOTIFICATIO
 
     public void ScheduleInstallDayNotifications()
     {
-        // Scheduled for the first day of install to keep the user engaged
         ScheduleCustom(1001, "🧪 Need an extra tube? 💡", "That level looks tricky! Use a free tube to help you sort those colors.", DateTime.Now.AddHours(2), 0, 0);
         ScheduleCustom(1002, "🌈 Evening Color Sort 🎾", "Time to unwind. Pour some balls and relax your mind.", DateTime.Now.AddHours(4), 0, 1);
         ScheduleCustom(1003, "🌕 One Last Pour? 💤", "Just 2 minutes to clear one puzzle before bed. Can you match them all?", DateTime.Now.AddHours(8), 0, 2);
@@ -92,6 +119,9 @@ if (!Permission.HasUserAuthorizedPermission("android.permission.POST_NOTIFICATIO
     {
         var now = DateTime.Now;
         int startDayOffset = (daysSinceInstall == 0) ? 1 : 0;
+
+        Debug.Log($" ScheduleTimeSlot OnApplicationPause called with daysSinceInstall= {daysSinceInstall}");
+
 
         for (int dayOffset = startDayOffset; dayOffset < 7; dayOffset++)
         {
@@ -107,11 +137,9 @@ if (!Permission.HasUserAuthorizedPermission("android.permission.POST_NOTIFICATIO
     void ScheduleTimeSlot(DateTime targetDate, int hour, int minute, int dayOfWeek, int dayOffset, TimeSlot slot)
     {
         DateTime exactTarget = new DateTime(targetDate.Year, targetDate.Month, targetDate.Day, hour, minute, 0);
-
         if (exactTarget <= DateTime.Now) return;
 
         NotificationContent content = GetNotificationContent(dayOfWeek, slot);
-
         if (content != null)
         {
             int uniqueId = (dayOffset * 10) + (int)slot;
@@ -161,7 +189,7 @@ if (!Permission.HasUserAuthorizedPermission("android.permission.POST_NOTIFICATIO
         {
             Identifier = id.ToString(),
             Title = title,
-            Body = message, 
+            Body = message,
             ShowInForeground = true,
             ForegroundPresentationOption = PresentationOption.Alert | PresentationOption.Sound,
             Trigger = trigger,
