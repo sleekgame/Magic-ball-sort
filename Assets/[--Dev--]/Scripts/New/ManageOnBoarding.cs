@@ -51,9 +51,9 @@ public class ManageOnBoarding : MonoBehaviour
             item.SetActive(false);
 
         NextbtnClick(0);
-        PermissionBtn(0);
+        // PermissionBtn(0);
 
-        PermissionBtn(1);
+        // PermissionBtn(1);
     }
 
     public void NextbtnClick(int i)
@@ -134,7 +134,9 @@ public class ManageOnBoarding : MonoBehaviour
         GameCanvas.SetActive(true);
         OnBoardingCanvas.SetActive(false);
     }
+
     string selectedOption = "";
+
     public void SelectOption(int i) // Option Func
     {
         if (StaticData.IsSleekVibrationEnabled)
@@ -173,19 +175,14 @@ public class ManageOnBoarding : MonoBehaviour
             case 0:
                 Debug.Log("ss");
 
-                // AppData.RunPopupAnimation(m_screen2Trans, true, () =>
-                // {
-                // });
                 PermissionBtn1_On.SetActive(!PermissionBtn1_On.activeInHierarchy);
                 PermissionBtn1_Off.SetActive(!PermissionBtn1_Off.activeInHierarchy);
                 break;
             case 1:
                 Debug.Log("ss f");
 
-
                 PermissionBtn2_On.SetActive(!PermissionBtn2_On.activeInHierarchy);
                 PermissionBtn2_Off.SetActive(!PermissionBtn2_Off.activeInHierarchy);
-
                 break;
         }
     }
