@@ -80,15 +80,6 @@ public class GameStartupManager : MonoBehaviour
         }
     }
 
-    void OnEnable()
-    {
-        SceneManager.sceneLoaded += OnSceneLoaded;
-    }
-    void OnDisable()
-    {
-        SceneManager.sceneLoaded += OnSceneLoaded;
-    }
-
     void Start()
     {
         StartCoroutine(StartGame());
@@ -185,8 +176,6 @@ public class GameStartupManager : MonoBehaviour
             StartCoroutine(ProcessAdQueue());
         }
 
-
-
         yield return StartCoroutine(LoadNextScene());
     }
 
@@ -224,6 +213,7 @@ public class GameStartupManager : MonoBehaviour
 
     void PrepareAdQueue()
     {
+        adLoadQueue.Enqueue(LoadBanner);
         adLoadQueue.Enqueue(LoadInterstitial);
         adLoadQueue.Enqueue(LoadRewarded);
         adLoadQueue.Enqueue(LoadAppOpen);
@@ -240,14 +230,10 @@ public class GameStartupManager : MonoBehaviour
             yield return new WaitForSeconds(0.4f); // prevents device spike
         }
     }
-    private void OnSceneLoaded(Scene arg0, LoadSceneMode arg1)
-    {
-        LoadBanner();
-    }
-
+  
 
     #region Banner
-    bool IsBannerON = false;
+   public static bool IsBannerON = false;
     public void LoadBanner()
     {
          OnBannerUiHide?.Invoke();
@@ -259,16 +245,17 @@ public class GameStartupManager : MonoBehaviour
         banner = new BannerView(configData.AdSetting.Banner,
             AdSize.Banner, AdPosition.Bottom);
 
-
-
         banner.LoadAd(new AdRequest());
         BannerHandle(banner);
 
+
+        if (SceneManager.GetActiveScene().name == "Home" || SceneManager.GetActiveScene().name == "Game")
+            banner.Show();
+        else
+            banner.Hide();
         OnBannerUiShow?.Invoke();
-
+        
         IsBannerON = true;
-
-
     }
 
     public void ShowBanner()

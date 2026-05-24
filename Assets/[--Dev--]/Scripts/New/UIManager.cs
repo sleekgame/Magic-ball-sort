@@ -31,6 +31,7 @@ namespace MainMenu
 
         private void OnEnable()
         {
+
             StaticData.Click_LevelButton_Action += Click_LevelButton;
             StaticData.MassageAction += ShowMassage;
             StaticData.CoinTxtUpdateAction += CointxtUpadte;
@@ -41,18 +42,7 @@ namespace MainMenu
                             Debug.Log("VVV Banner UI Show Event Triggered");
                             if (bottomUIContainer != null)
                             {
-                                // float adHeight = GameStartupManager.GetBannerHight();
-
-                                // Canvas canvas = bottomUIContainer.GetComponentInParent<Canvas>();
-                                // float scaleFactor = canvas.scaleFactor;
-
-                                // float height = adHeight / scaleFactor;
-
-                                // bottomUIContainer.offsetMin = new Vector2(
-                                //     bottomUIContainer.offsetMin.x,
-                                //     height
-                                // );
-
+                                
                                 bottomUIContainer.padding.top = -140; // Adjust this value as needed based on your banner height and design
 
 
@@ -61,12 +51,10 @@ namespace MainMenu
                         };
             GameStartupManager.OnBannerUiHide += () =>
             {
-                //     bottomUIContainer.offsetMin = new Vector2(
-                //    bottomUIContainer.offsetMin.x,
-                //    0);
-                bottomUIContainer.padding.top = -70; // Adjust this value as needed based on your banner height and design
 
+                bottomUIContainer.padding.top = -70; // Adjust this value as needed based on your banner height and design
             };
+            GameObject.Find("[--StartupLoader--]").GetComponent<GameStartupManager>().LoadBanner();
             CointxtUpadte();
         }
 
