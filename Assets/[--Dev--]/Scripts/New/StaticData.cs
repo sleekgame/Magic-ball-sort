@@ -24,7 +24,7 @@ public class StaticData
     // ======= Playerprefeb key =======
     private const string GameCoinKey = "GameCoin";
     public const string IsPlayFirstTime = "PlayFirstTime";
-    public const string CurrantBallIndexKey = "CurrantaBallIndex";
+    public const string CurrantThemeIndexKey = "CurrantaThemeIndex";
     public const string CurrantTubeIndexKey = "CurrantaTubeIndex";
     public const string IsRemoveAdsKey = "IsRemoveAdsKey";
 
@@ -46,10 +46,10 @@ public class StaticData
         set => PlayerPrefs.SetInt(IsPlayFirstTime, value);
         get => PlayerPrefs.GetInt(IsPlayFirstTime);
     }
-    public static int CurrantBallIndex
+    public static int CurrantThemeIndex
     {
-        set => PlayerPrefs.SetInt(CurrantBallIndexKey, value);
-        get => PlayerPrefs.GetInt(CurrantBallIndexKey);
+        set => PlayerPrefs.SetInt(CurrantThemeIndexKey, value);
+        get => PlayerPrefs.GetInt(CurrantThemeIndexKey);
     }
 
     public static int CurrantTubeIndex

@@ -20,12 +20,16 @@ namespace Gameplay
 
         int[] RandomReward = { 5, 10, 15, 20, 25, 30 };
 
+        [SerializeField] Sprite[] BackgroundSprite;
+        [SerializeField] UnityEngine.UI.Image BackGroundimage;
       
 
         private void Awake()
         {
             Instance = this;     
-            Debug.Log("UI Manager + Game Scene");      
+            Debug.Log("UI Manager + Game Scene");
+
+            BackGroundimage.sprite = BackgroundSprite[StaticData.CurrantThemeIndex];      
         }
 
         
