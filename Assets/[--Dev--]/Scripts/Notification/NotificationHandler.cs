@@ -47,8 +47,8 @@ public class NotificationHandler : MonoBehaviour
             PlayerPrefs.Save();
         }
 
-#if UNITY_ANDROID
-        using (var version = new AndroidJavaClass("android.os.Build$VERSION"))
+#if UNITY_ANDROID && !UNITY_EDITOR
+        using (AndroidJavaClass version = new AndroidJavaClass("android.os.Build$VERSION"))
         {
             int sdkInt = version.GetStatic<int>("SDK_INT");
             if (sdkInt >= 33)
@@ -69,7 +69,7 @@ public class NotificationHandler : MonoBehaviour
         if (pause)
         {
             // FIX 4: Check permission before scheduling on Android
-#if UNITY_ANDROID
+#if UNITY_ANDROID && !UNITY_EDITOR
             using (var version = new AndroidJavaClass("android.os.Build$VERSION"))
             {
                 int sdkInt = version.GetStatic<int>("SDK_INT");
