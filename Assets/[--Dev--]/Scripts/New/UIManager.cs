@@ -20,9 +20,6 @@ namespace MainMenu
         [SerializeField] int BuildCode;
         [SerializeField] private TextMeshProUGUI CoinText;
 
-        public GameObject Massageobj;
-        public TextMeshProUGUI MassageTxt;
-
         public TextMeshProUGUI[] CoinTxts;
 
         public GameObject Spinner;
@@ -33,7 +30,6 @@ namespace MainMenu
         {
 
             StaticData.Click_LevelButton_Action += Click_LevelButton;
-            StaticData.MassageAction += ShowMassage;
             StaticData.CoinTxtUpdateAction += CointxtUpadte;
 
             Debug.Log("VVV Subscribing to Banner UI Events");
@@ -60,7 +56,6 @@ namespace MainMenu
 
         private void OnDisable()
         {
-            StaticData.MassageAction -= ShowMassage;
             StaticData.CoinTxtUpdateAction -= CointxtUpadte;
 
             GameStartupManager.OnBannerUiShow = null;
@@ -72,17 +67,6 @@ namespace MainMenu
             VersionCodetxt.text = "V" + Application.version + "." + BuildCode;
             Debug.Log("SleekOnInit ===> Sleek Resource Manager <=====");
         }
-
-        void ShowMassage(string massage)
-        {
-            MassageTxt.text = massage;
-            Massageobj.SetActive(true);
-
-            if (StaticData.IsSleekVibrationEnabled)
-                MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
-
-        }
-
 
         private void Awake()
         {

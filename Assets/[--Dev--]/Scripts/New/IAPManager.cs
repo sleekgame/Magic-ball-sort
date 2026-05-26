@@ -99,7 +99,7 @@ public class IAPManager : MonoBehaviour, IStoreListener
     {
         if (!HasInternet())
         {
-            StaticData.MassageAction?.Invoke("No internet connection, Please try again later.");
+            StaticData.MassageAction?.Invoke("No internet connection");
             return;
         }
 
@@ -118,7 +118,7 @@ public class IAPManager : MonoBehaviour, IStoreListener
     {
         if (!HasInternet())
         {
-            StaticData.MassageAction?.Invoke("No internet connection, Please try again later.");
+            StaticData.MassageAction?.Invoke("No internet connection");
             return;
         }
 
@@ -140,7 +140,7 @@ public class IAPManager : MonoBehaviour, IStoreListener
         {
                 if (!HasInternet())
                 {
-                    StaticData.MassageAction?.Invoke("No internet connection, Please try again later.");
+                    StaticData.MassageAction?.Invoke("No internet connection");
                     return;
                 }
             if (StaticData.IsSleekVibrationEnabled)
@@ -160,7 +160,7 @@ public class IAPManager : MonoBehaviour, IStoreListener
         {
                 if (!HasInternet())
                     {
-                        StaticData.MassageAction?.Invoke("No internet connection, Please try again later.");
+                        StaticData.MassageAction?.Invoke("No internet connection");
                         return;
                     }
             if (StaticData.IsSleekVibrationEnabled)
@@ -180,7 +180,7 @@ public class IAPManager : MonoBehaviour, IStoreListener
         {
                 if (!HasInternet())
                     {
-                        StaticData.MassageAction?.Invoke("No internet connection, Please try again later.");
+                        StaticData.MassageAction?.Invoke("No internet connection");
                         return;
                     }
             if (StaticData.IsSleekVibrationEnabled)
@@ -200,7 +200,7 @@ public class IAPManager : MonoBehaviour, IStoreListener
         {
                 if (!HasInternet())
                     {
-                        StaticData.MassageAction?.Invoke("No internet connection, Please try again later.");
+                        StaticData.MassageAction?.Invoke("No internet connection");
                         return;
                     }
             if (StaticData.IsSleekVibrationEnabled)

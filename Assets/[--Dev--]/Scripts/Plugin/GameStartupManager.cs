@@ -459,7 +459,7 @@ public class GameStartupManager : MonoBehaviour
     {
         if (!HasInternet())
         {
-            StaticData.MassageAction?.Invoke("No internet connection, Please try again later.");
+            StaticData.MassageAction?.Invoke("No internet connection");
             return;
         }
 
@@ -482,7 +482,7 @@ public class GameStartupManager : MonoBehaviour
             LoadRewarded();
 
             Debug.LogWarning("Rewarded Ad is not ready yet.");
-            StaticData.MassageAction?.Invoke("Ad is not ready yet, Please try again later.");
+            StaticData.MassageAction?.Invoke("Ad is not ready yet");
 
         }
     }

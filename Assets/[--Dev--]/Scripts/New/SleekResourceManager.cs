@@ -18,11 +18,13 @@ public partial class SleekResourceManager : SleekSingleton<SleekResourceManager>
 
     void OnEnable()
     {
+        StaticData.MassageAction += ShowToast;
        StaticData.BtnClickSoundAction += PlayBtnclickSound;
     }
 
     void OnDisable()
     {
+        StaticData.MassageAction -= ShowToast;
        StaticData.BtnClickSoundAction -= PlayBtnclickSound;
     }
 
@@ -110,6 +112,29 @@ public partial class SleekResourceManager
     public static LevelType GetLevel(GameMode mode)
     {
         return GetLevel(mode, SleekPrefManager.GetInt($"{mode}_Level_Complete") + 1);
+    }
+
+     void ShowToast(string message)
+    {
+#if UNITY_ANDROID && !UNITY_EDITOR
+        AndroidJavaClass unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+        AndroidJavaObject activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity");
+
+        activity.Call("runOnUiThread", new AndroidJavaRunnable(() =>
+        {
+            AndroidJavaClass toastClass = new AndroidJavaClass("android.widget.Toast");
+            AndroidJavaObject context = activity.Call<AndroidJavaObject>("getApplicationContext");
+
+            AndroidJavaObject toastObject = toastClass.CallStatic<AndroidJavaObject>(
+                "makeText",
+                context,
+                message,
+                toastClass.GetStatic<int>("LENGTH_SHORT")
+            );
+
+            toastObject.Call("show");
+        }));
+#endif
     }
 }
 
