@@ -67,7 +67,7 @@ public class GameStartupManager : MonoBehaviour
 
     public static float GetBannerHight() => Instance.banner.GetHeightInPixels();
 
-    public bool IsCheckGameUpdate;    void Awake()
+      void Awake()
     {
         if (Instance == null)
         {
@@ -101,13 +101,15 @@ public class GameStartupManager : MonoBehaviour
         UpdateProgress(5);
 
 
+#if UNITY_ANDROID && !UNITY_EDITOR
 
-        if (HasInternet() && IsCheckGameUpdate)
+        if (HasInternet())
         {
             Debug.Log("<color=Green>Checking for game updates...</color>");
             appUpdateManager = new AppUpdateManager();
             CheckForUpdate();
         }
+#endif
 
 
         yield return new WaitForEndOfFrame();
