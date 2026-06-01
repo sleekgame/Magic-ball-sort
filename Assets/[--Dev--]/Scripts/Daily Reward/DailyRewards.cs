@@ -158,12 +158,12 @@ public class DailyRewardManager : MonoBehaviour
         if (CanClaimToday())
         {
             claimButton.interactable = true;
-            if (statusText) statusText.text = "Tap To Claim!";
+            if (statusText) statusText.text = $"{LocalizationControl.GetLocalizationString("TapToClaim")}!";
         }
         else
         {
             claimButton.interactable = false;
-            if (statusText) statusText.text = "Next Reward: Tomorrow";
+            if (statusText) statusText.text = $"{LocalizationControl.GetLocalizationString("Next Reward: Tomorrow")}";
         }
     }
 
@@ -189,12 +189,6 @@ public class DailyRewardManager : MonoBehaviour
     {
         claimButton.interactable = false; // Prevent double click
 
-        // 1. Play Sound
-        //if (audioSource && claimSound) audioSource.PlayOneShot(claimSound);
-
-        // 2. Play Particles at the current slot position
-
-        // 3. Animate the Slot (Punch effect)
         Transform targetSlot = rewardSlots[currentStreak].transform;
         Vector3 originalScale = targetSlot.localScale;
 
@@ -237,9 +231,6 @@ public class DailyRewardManager : MonoBehaviour
         UpdateUI_VisualsOnly();
 
         yield return new WaitForSeconds(0.5f); // Wait a bit so user sees the checkmark
-
-        // 8. Close Window (Optional - some games keep it open)
-        // CloseRewardWindow(); 
     }
 
     private void AddGold(int amount)
@@ -247,8 +238,6 @@ public class DailyRewardManager : MonoBehaviour
         StaticData.GameCoin += amount;
         StaticData.CoinTxtUpdateAction?.Invoke();
     }
-
-
 
     [ContextMenu("Reset Save Data")]
     public void ResetData()

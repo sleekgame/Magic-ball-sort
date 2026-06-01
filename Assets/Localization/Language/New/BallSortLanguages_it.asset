@@ -1,0 +1,231 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: BallSortLanguages_it
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: it
+  m_SharedData: {fileID: 11400000, guid: 72778c6fbf6e8444d87087096e64a431, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1
+    m_Localized: Giocare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2
+    m_Localized: Ricompensa giornaliera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3
+    m_Localized: Giorno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4
+    m_Localized: Tocca per richiedere!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5
+    m_Localized: 'Prossima ricompensa: domani'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6
+    m_Localized: Gioca ora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7
+    m_Localized: Negozio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8
+    m_Localized: Spinner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9
+    m_Localized: Premi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10
+    m_Localized: Banca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11
+    m_Localized: Palla
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12
+    m_Localized: Tubo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13
+    m_Localized: Utilizzando
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14
+    m_Localized: Gratuito
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15
+    m_Localized: Selezionare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16
+    m_Localized: Rotazione giornaliera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17
+    m_Localized: Accedi ogni giorno per aumentare il tuo bonus!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18
+    m_Localized: Rotazione
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19
+    m_Localized: Giri gratuiti in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20
+    m_Localized: "Modalit\xE0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21
+    m_Localized: Facile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22
+    m_Localized: Mezzo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23
+    m_Localized: Difficile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24
+    m_Localized: Livelli
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25
+    m_Localized: COMPLETARE!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26
+    m_Localized: Ricompensa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27
+    m_Localized: Incredibile!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28
+    m_Localized: Continuare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 29
+    m_Localized: 2 monete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30
+    m_Localized: Suono
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31
+    m_Localized: Musica
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32
+    m_Localized: Vibrazione
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33
+    m_Localized: Valutateci
+    m_Metadata:
+      m_Items: []
+  - m_Id: 34
+    m_Localized: Feedback
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35
+    m_Localized: politica sulla riservatezza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36
+    m_Localized: Negozio di monete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37
+    m_Localized: Sacchetto di monete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 38
+    m_Localized: Sfida il mondo, una mossa alla volta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39
+    m_Localized: Prossimo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40
+    m_Localized: Autorizzazione
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41
+    m_Localized: Autorizzazione all'archiviazione
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42
+    m_Localized: Autorizzazione all'accesso a Internet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43
+    m_Localized: Quali sono i tuoi giochi preferiti?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44
+    m_Localized: Entra nel vivo della vita con il colore che ti definisce
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45
+    m_Localized: Puzzle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46
+    m_Localized: Carta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47
+    m_Localized: Costruire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48
+    m_Localized: Agricoltura
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49
+    m_Localized: Congratulazioni! Hai guadagnato <color=#FFD60B>{0}</color> monete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 50
+    m_Localized: UTILIZZO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51
+    m_Localized: BuildCode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52
+    m_Localized: Lingua
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

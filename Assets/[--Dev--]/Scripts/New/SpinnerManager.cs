@@ -30,7 +30,7 @@ public class SpinnerManager : MonoBehaviour
     [SerializeField] List<RectTransform> m_allRect;
     [SerializeField] Image m_fadeIMG;
 
-public TMPro.TextMeshProUGUI RewardTxt;
+    public TMPro.TextMeshProUGUI RewardTxt;
     void OnEnable()
     {
         CallSpinnerEndAction += SpinnerEnd;
@@ -79,14 +79,14 @@ public TMPro.TextMeshProUGUI RewardTxt;
 
             if (remaining.TotalSeconds > 0)
             {
-                TimerTxt.text = "Free Spin in: " + remaining.ToString(@"hh\:mm\:ss");
+                TimerTxt.text = $"{LocalizationControl.GetLocalizationString("Free Spin in")}: " + remaining.ToString(@"hh\:mm\:ss");
 
                 SpinButton.SetActive(false);
                 AdSpinbutton.SetActive(true);
             }
             else
             {
-                TimerTxt.text = "Free Spin Available";
+                TimerTxt.text = LocalizationControl.GetLocalizationString("Free Spin Available");
 
                 SpinButton.SetActive(true);
                 AdSpinbutton.SetActive(false);
@@ -94,7 +94,7 @@ public TMPro.TextMeshProUGUI RewardTxt;
         }
         else
         {
-            TimerTxt.text = "Free Spin Available";
+            TimerTxt.text = LocalizationControl.GetLocalizationString("Free Spin Available");
 
             SpinButton.SetActive(true);
             AdSpinbutton.SetActive(false);
@@ -112,7 +112,10 @@ public TMPro.TextMeshProUGUI RewardTxt;
         PlayerPrefs.Save();
 
         Debug.Log("Ad cooldown started at: " + DateTime.UtcNow);
-RewardTxt.text = "Congratulations! You have earned  <color=#FFD60B>x"+coin.ToString()+"</color> coins";
+        string localizedTemplate = LocalizationControl.GetLocalizationString("Congratulations! You have earned");
+        string message = string.Format(localizedTemplate, coin);
+
+        RewardTxt.text = message;
         rewardScreen.SetActive(true);
 
         StartCoroutine(ShowPanelAnimation());
@@ -160,7 +163,7 @@ RewardTxt.text = "Congratulations! You have earned  <color=#FFD60B>x"+coin.ToStr
 
     public void ClaimReward_Click()
     {
-            StaticData.BtnClickSoundAction?.Invoke();
+        StaticData.BtnClickSoundAction?.Invoke();
 
         StartCoroutine(HidePanelAnimation());
     }
@@ -205,20 +208,20 @@ RewardTxt.text = "Congratulations! You have earned  <color=#FFD60B>x"+coin.ToStr
     public void AdSpinBtnClick()
     {
         if (StaticData.IsSleekVibrationEnabled)
-               MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
-            StaticData.BtnClickSoundAction?.Invoke();
+            MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
+        StaticData.BtnClickSoundAction?.Invoke();
 
-    
-            GameStartupManager.Instance.ShowRewarded( () =>  EarnedReward()); // EarnedReward()});
-            // UnityAdmobFirebaseInitializer.Instance.ShowRewardedAd(EarnedReward);
-       
-        
+
+        GameStartupManager.Instance.ShowRewarded(() => EarnedReward()); // EarnedReward()});
+                                                                        // UnityAdmobFirebaseInitializer.Instance.ShowRewardedAd(EarnedReward);
+
+
     }
 
     void EarnedReward()
     {
         if (StaticData.IsSleekVibrationEnabled)
-                MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
+            MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
 
         WheelController.i.StartSpin();
     }

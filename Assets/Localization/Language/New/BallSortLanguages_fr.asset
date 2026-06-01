@@ -1,0 +1,232 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: BallSortLanguages_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: 72778c6fbf6e8444d87087096e64a431, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1
+    m_Localized: Jouer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2
+    m_Localized: "R\xE9compense quotidienne"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3
+    m_Localized: Jour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4
+    m_Localized: "Appuyez pour r\xE9clamer !"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5
+    m_Localized: "Prochaine r\xE9compense : demain"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6
+    m_Localized: Jouez maintenant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7
+    m_Localized: Boutique
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8
+    m_Localized: Fileur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9
+    m_Localized: "R\xE9compenses"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10
+    m_Localized: Banque
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11
+    m_Localized: Balle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12
+    m_Localized: Tube
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13
+    m_Localized: En utilisant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14
+    m_Localized: Gratuit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15
+    m_Localized: "S\xE9lectionner"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16
+    m_Localized: Tour quotidien
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17
+    m_Localized: Connectez-vous tous les jours pour augmenter votre bonus !
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18
+    m_Localized: Rotation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19
+    m_Localized: Tours gratuits dans
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20
+    m_Localized: Mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21
+    m_Localized: Facile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22
+    m_Localized: Moyen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23
+    m_Localized: Dur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24
+    m_Localized: Niveaux
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25
+    m_Localized: COMPLET!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26
+    m_Localized: "R\xE9compense"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27
+    m_Localized: Incroyable!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28
+    m_Localized: Continuer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 29
+    m_Localized: "2 pi\xE8ces"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30
+    m_Localized: Son
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31
+    m_Localized: Musique
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32
+    m_Localized: Vibration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33
+    m_Localized: "\xC9valuez-nous"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 34
+    m_Localized: Retour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35
+    m_Localized: "politique de confidentialit\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36
+    m_Localized: "Boutique de pi\xE8ces de monnaie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37
+    m_Localized: "Sac de pi\xE8ces"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 38
+    m_Localized: "D\xE9fiez le monde, un mouvement \xE0 la fois"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39
+    m_Localized: Suivant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40
+    m_Localized: Autorisation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41
+    m_Localized: Autorisation de stockage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42
+    m_Localized: "Autorisation d'acc\xE8s \xE0 Internet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43
+    m_Localized: "Quels sont vos jeux pr\xE9f\xE9r\xE9s ?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44
+    m_Localized: "Entrez dans la vie avec la couleur qui vous d\xE9finit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45
+    m_Localized: Puzzle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46
+    m_Localized: Carte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47
+    m_Localized: Construire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48
+    m_Localized: Agriculture
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49
+    m_Localized: "F\xE9licitations\_! Vous avez gagn\xE9 <color=#FFD60B>{0}</color>
+      pi\xE8ces"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 50
+    m_Localized: UTILISER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51
+    m_Localized: BuildCode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52
+    m_Localized: Langue
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

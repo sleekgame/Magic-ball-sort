@@ -13,6 +13,8 @@ using Google.Play.AppUpdate;
 using Firebase.Crashlytics;
 using UnityEditor.Analytics;
 using Firebase.Analytics;
+using UnityEngine.Localization.Settings;
+using UnityEngine.Localization;
 
 [Serializable]
 public class AdSetting
@@ -67,7 +69,7 @@ public class GameStartupManager : MonoBehaviour
 
     public static float GetBannerHight() => Instance.banner.GetHeightInPixels();
 
-      void Awake()
+    void Awake()
     {
         if (Instance == null)
         {
@@ -77,6 +79,36 @@ public class GameStartupManager : MonoBehaviour
         else
         {
             Destroy(gameObject);
+        }
+
+        StartCoroutine(ChangeLanguageCR());
+    }
+
+
+    IEnumerator ChangeLanguageCR()
+    {
+        yield return LoadSavedLanguageCoroutine();
+
+    }
+    
+     public static IEnumerator LoadSavedLanguageCoroutine()
+    {
+        yield return LocalizationSettings.InitializationOperation;
+
+        string savedCode = PlayerPrefs.GetString("SelectedLanguageCode", "");
+        if (string.IsNullOrEmpty(savedCode)) yield break;
+
+        var availableLocales = LocalizationSettings.AvailableLocales.Locales;
+
+        for (int i = 0; i < availableLocales.Count; i++)
+        {
+            Locale locale = availableLocales[i];
+
+            if (locale != null && locale.Identifier.Code == savedCode)
+            {
+                LocalizationSettings.SelectedLocale = locale;
+                yield break;
+            }
         }
     }
 
@@ -232,13 +264,13 @@ public class GameStartupManager : MonoBehaviour
             yield return new WaitForSeconds(0.4f); // prevents device spike
         }
     }
-  
+
 
     #region Banner
-   public static bool IsBannerON = false;
+    public static bool IsBannerON = false;
     public void LoadBanner()
     {
-         OnBannerUiHide?.Invoke();
+        OnBannerUiHide?.Invoke();
 
         if (!HasInternet() && banner != null && !adsReady) return;
 
@@ -256,7 +288,7 @@ public class GameStartupManager : MonoBehaviour
         else
             banner.Hide();
         OnBannerUiShow?.Invoke();
-        
+
         IsBannerON = true;
     }
 
@@ -386,8 +418,8 @@ public class GameStartupManager : MonoBehaviour
             interstitial.OnAdFullScreenContentClosed += () =>
             {
                 interstitial = null;
-            Invoke(nameof(LoadInterstitial), 2f);
-                
+                Invoke(nameof(LoadInterstitial), 2f);
+
                 action?.Invoke();
             };
         }
@@ -626,7 +658,7 @@ public class GameStartupManager : MonoBehaviour
             // Mark that splash ad has been shown today
             PlayerPrefs.SetString(SPLASH_AD_KEY, DateTime.Now.Date.ToString("yyyy-MM-dd"));
             PlayerPrefs.Save();
-            
+
             Debug.Log("Splash ad shown and marked as shown today");
             onAdComplete?.Invoke();
         });
@@ -635,7 +667,7 @@ public class GameStartupManager : MonoBehaviour
     private bool CanShowSplashAd()
     {
         string lastShownDate = PlayerPrefs.GetString(SPLASH_AD_KEY, "");
-        
+
         if (string.IsNullOrEmpty(lastShownDate))
             return true; // First time, can show
 

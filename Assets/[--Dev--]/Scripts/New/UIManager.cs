@@ -1,6 +1,7 @@
 using DG.Tweening;
 using MoreMountains.NiceVibrations;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -13,6 +14,14 @@ namespace MainMenu
         public static UIManager i;
 
         [Header("------------ UI Panels ---------")]
+
+        [Space]
+        [SerializeField] private ViewManager m_viewManager;
+        [SerializeField] View[] m_allViews;
+
+
+        [Space(20)]
+
         [SerializeField] List<Panels> AllPanels;
         [Space(20)]
 
@@ -26,9 +35,16 @@ namespace MainMenu
 
         [SerializeField] private HorizontalLayoutGroup bottomUIContainer;
 
+        void Awake()
+        {
+            m_viewManager.Init(m_allViews);
+            i = this;
+            Debug.Log("Home UI Manager");
+            // StartCoroutine(ChangeLanguageCR());
+        }
+
         private void OnEnable()
         {
-
             StaticData.Click_LevelButton_Action += Click_LevelButton;
             StaticData.CoinTxtUpdateAction += CointxtUpadte;
 
@@ -38,7 +54,7 @@ namespace MainMenu
                             Debug.Log("VVV Banner UI Show Event Triggered");
                             if (bottomUIContainer != null)
                             {
-                                
+
                                 bottomUIContainer.padding.top = -140; // Adjust this value as needed based on your banner height and design
 
 
@@ -54,6 +70,7 @@ namespace MainMenu
             CointxtUpadte();
         }
 
+
         private void OnDisable()
         {
             StaticData.CoinTxtUpdateAction -= CointxtUpadte;
@@ -68,12 +85,18 @@ namespace MainMenu
             Debug.Log("SleekOnInit ===> Sleek Resource Manager <=====");
         }
 
-        private void Awake()
-        {
-            i = this;
-            Debug.Log("Home UI Manager");
-        }
+        // IEnumerator ChangeLanguageCR()
+        // {
+        //     yield return LanguageScreen.LoadSavedLanguageCoroutine();
+        //     OnChangeLanguage();
+        // }
 
+        public void OnChangeLanguage()
+        {
+            // ViewManager.GetView<Dashboard>().ChangeLanguage();
+            // m_villageView.ChangeLanguage();
+            // ViewManager.GetView<SettingScreen>().ChangeLanguage();
+        }
 
         //  ======== Manage Panel and Popup On Off ========
         void EnableSinglePanel(PanelStat _state)
@@ -213,7 +236,7 @@ namespace MainMenu
 
         public void CoinBack_btnClick()
         {
-                AdClickManager.RegisterClick();
+            AdClickManager.RegisterClick();
 
             if (StaticData.IsSleekVibrationEnabled)
                 MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
@@ -268,6 +291,19 @@ namespace MainMenu
             StaticData.BtnClickSoundAction?.Invoke();
 
             _action?.Invoke();
+        }
+
+        public void LanguageScreen_ButtonClick()
+        {
+            if (StaticData.IsSleekVibrationEnabled)
+                MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
+            StaticData.BtnClickSoundAction?.Invoke();
+
+            Debug.Log("Opening Language Screen");
+
+            // EnableSinglePanel(PanelStat.HomePanel);
+            // AppData.OpenScreen(AppData.languageScreen); 
+            ViewManager.ShowOverlay<LanguageScreen>();
         }
         // ======== Level panel ======== End
 
@@ -348,7 +384,6 @@ namespace MainMenu
         [Space]
         public CanvasGroup shopScreen;
         public CanvasGroup m_candyScreen;
-
     }
 }
 [System.Serializable]

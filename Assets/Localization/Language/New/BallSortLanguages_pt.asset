@@ -1,0 +1,231 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: BallSortLanguages_pt
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt
+  m_SharedData: {fileID: 11400000, guid: 72778c6fbf6e8444d87087096e64a431, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1
+    m_Localized: Jogar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2
+    m_Localized: "Recompensa Di\xE1ria"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3
+    m_Localized: Dia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4
+    m_Localized: Toque para resgatar!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5
+    m_Localized: "Pr\xF3xima recompensa: amanh\xE3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6
+    m_Localized: Jogar agora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7
+    m_Localized: Comprar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8
+    m_Localized: Spinner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9
+    m_Localized: Recompensas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10
+    m_Localized: Banco
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11
+    m_Localized: Bola
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12
+    m_Localized: Tubo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13
+    m_Localized: Usando
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14
+    m_Localized: Livre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15
+    m_Localized: Selecione
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16
+    m_Localized: "Giro Di\xE1rio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17
+    m_Localized: "Fa\xE7a login diariamente para aumentar seu b\xF4nus!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18
+    m_Localized: Rodar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19
+    m_Localized: "Giro gr\xE1tis em"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20
+    m_Localized: Modo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21
+    m_Localized: "F\xE1cil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22
+    m_Localized: "M\xE9dio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23
+    m_Localized: Duro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24
+    m_Localized: "N\xEDveis"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25
+    m_Localized: COMPLETO!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26
+    m_Localized: Recompensa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27
+    m_Localized: "Incr\xEDvel!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28
+    m_Localized: Continuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 29
+    m_Localized: 2x moeda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30
+    m_Localized: Som
+    m_Metadata:
+      m_Items: []
+  - m_Id: 31
+    m_Localized: "M\xFAsica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32
+    m_Localized: "Vibra\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33
+    m_Localized: Avalie-nos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 34
+    m_Localized: "Opini\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35
+    m_Localized: "pol\xEDtica de Privacidade"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36
+    m_Localized: Loja de Moedas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37
+    m_Localized: Saco de moedas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 38
+    m_Localized: Desafie o mundo, um passo de cada vez.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39
+    m_Localized: "Pr\xF3ximo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40
+    m_Localized: "Permiss\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41
+    m_Localized: "Permiss\xE3o de armazenamento"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 42
+    m_Localized: "Permiss\xE3o de acesso \xE0 Internet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 43
+    m_Localized: "Quais s\xE3o seus jogos favoritos?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 44
+    m_Localized: Entre no mundo da vida com a cor que te define.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 45
+    m_Localized: "Quebra-cabe\xE7a"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46
+    m_Localized: "Cart\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 47
+    m_Localized: Construir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 48
+    m_Localized: Agricultura
+    m_Metadata:
+      m_Items: []
+  - m_Id: 49
+    m_Localized: "Parab\xE9ns! Voc\xEA ganhou <color=#FFD60B>{0}</color> moedas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 50
+    m_Localized: USAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 51
+    m_Localized: "C\xF3digo de compila\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 52
+    m_Localized: Linguagem
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

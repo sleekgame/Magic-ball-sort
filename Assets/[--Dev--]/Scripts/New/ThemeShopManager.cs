@@ -17,8 +17,7 @@ public class ThemeShopManager : MonoBehaviour
 
     [Header("Settings")]
     public string itemID = "Theme_01";
-       private double unlockDuration = 10 * 60 * 60; // 10 hours
-    // private double unlockDuration = 20; // 10 hours
+    private double unlockDuration = 10 * 60 * 60; // 10 hours
 
 
     private double unlockEndTime;
@@ -35,7 +34,7 @@ public class ThemeShopManager : MonoBehaviour
             }
             else
             {
-                ItemPriceTexts[i].text = "Free";
+                ItemPriceTexts[i].text = $"{LocalizationControl.GetLocalizationString("Free")}";
             }
         }
 
@@ -80,7 +79,7 @@ public class ThemeShopManager : MonoBehaviour
     public void ThemePurchaseButtonClick(int i)
     {
         if (StaticData.IsSleekVibrationEnabled)
-           MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
+            MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
         StaticData.BtnClickSoundAction?.Invoke();
 
         Debug.Log("Theme Purchase Button Clicked: " + i + " Current Coins: " + StaticData.GameCoin);
@@ -214,7 +213,7 @@ public class ThemeShopManager : MonoBehaviour
             time.Minutes,
             time.Seconds);
 
-     
+
     }
 
     double GetCurrentTime()

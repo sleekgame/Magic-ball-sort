@@ -62,16 +62,13 @@ namespace Gameplay
 
             if (!m_isSpinning) return;
 
-            // Your existing movement logic
             float pingPongX = Mathf.PingPong(Time.time * m_speed, m_barWidth);
             m_pointerRect.anchoredPosition = new Vector2(m_leftX + pingPongX, m_pointerRect.anchoredPosition.y);
 
-            // Your existing text update logic
             float ratio = pingPongX / m_barWidth;
             int index = Mathf.FloorToInt(ratio * m_multipliers.Length);
             index = Mathf.Clamp(index, 0, m_multipliers.Length - 1);
 
-            // --- NEW: SMOOTH SCALE ANIMATION ---
             float scaleSpeed = 15f; // How fast the blocks pop up and shrink down
             float activeScale = 1.25f; // How big the highlighted block gets
 
@@ -79,11 +76,9 @@ namespace Gameplay
             {
                 if (m_getmultiXpos[i] != null)
                 {
-                    // If this is the current index, its target size is 'activeScale'. Otherwise, it's 1.
                     float targetScaleValue = (i == index) ? activeScale : 1f;
                     Vector3 targetScale = new Vector3(targetScaleValue, targetScaleValue, targetScaleValue);
 
-                    // Smoothly lerp towards the target scale
                     m_getmultiXpos[i].localScale = Vector3.Lerp(m_getmultiXpos[i].localScale, targetScale, Time.deltaTime * scaleSpeed);
                 }
             }
@@ -123,6 +118,7 @@ namespace Gameplay
         {
             StartCoroutine(SpawnCoinsCoroutine());
         }
+
         private IEnumerator SpawnCoinsCoroutine()
         {
             // 1. Calculate how much gold each flying coin represents
@@ -215,7 +211,7 @@ namespace Gameplay
             Destroy(coin);
 
             if (StaticData.IsSleekVibrationEnabled)
-               MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
+                MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
             // --- PHASE 3: FINISH & UPDATE UI ---
             if (goldParticle != null)
             {
@@ -259,23 +255,8 @@ namespace Gameplay
 
             StartCoinAnimation();
             ApplyMultiplier();
-            // m_loadinScreen.gameObject.SetActive(true);
-            // if (!m_isSpinning) return;
-
-            // m_isSpinning = false; // Stop the Update loop movement
-
-            // // 1. Calculate where we are right now
-            // float currentX = m_pointerRect.anchoredPosition.x - m_leftX;
-            // float ratio = currentX / m_barWidth;
-            // int index = Mathf.FloorToInt(ratio * m_multipliers.Length);
-            // index = Mathf.Clamp(index, 0, m_multipliers.Length - 1);
-
-            // // 2. Start the animation instead of claiming immediately
-            // StartCoroutine(SnapToCenterRoutine(index));
         }
 
-        // --- NEW ANIMATION LOGIC ---
-        // --- UPDATED ANIMATION LOGIC ---
         private IEnumerator SnapToCenterRoutine(int index)
         {
             // 1. Safety Check
@@ -338,7 +319,7 @@ namespace Gameplay
             float timer = 0f;
 
             if (StaticData.IsSleekVibrationEnabled)
-                 MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
+                MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
 
 
             while (timer < duration)
@@ -369,7 +350,7 @@ namespace Gameplay
         public void SleekOnClickContinue()
         {
             if (StaticData.IsSleekVibrationEnabled)
-               MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
+                MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
 
             StaticData.BtnClickSoundAction?.Invoke();
 
@@ -380,19 +361,19 @@ namespace Gameplay
             {
                 int i = Random.Range(0, 20);
 
-                    GameStartupManager.Instance.ShowInterstitial(() => UIManager.Instance.Sleek_Load_NextLevel());
+                GameStartupManager.Instance.ShowInterstitial(() => UIManager.Instance.Sleek_Load_NextLevel());
             }
             else
             {
-                    UIManager.Instance.Sleek_Load_NextLevel();
-                
+                UIManager.Instance.Sleek_Load_NextLevel();
+
             }
         }
 
         public void Watch2XReward()
         {
             if (StaticData.IsSleekVibrationEnabled)
-               MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
+                MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
 
             StaticData.BtnClickSoundAction?.Invoke();
             GameStartupManager.Instance.ShowRewarded(() => StopAndClaim());

@@ -22,7 +22,7 @@ public class DailyRewardSlot : MonoBehaviour
 
     public void SetData(int dayNumber, int goldAmount)
     {
-        dayText.text = "Day " + dayNumber;
+        dayText.text = $"{LocalizationControl.GetLocalizationString("Day")} {dayNumber}";
         amountText.text = goldAmount.ToString();
     }
 
