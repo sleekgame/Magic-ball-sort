@@ -128,7 +128,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 28
-    m_Localized: "\uACC4\uC18D\uD558\uB2E4"
+    m_Localized: "\uBBFF\uC744 \uC218 \uC5C6\uB294!"
     m_Metadata:
       m_Items: []
   - m_Id: 29
@@ -228,6 +228,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 52
     m_Localized: "\uC5B8\uC5B4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 53
+    m_Localized: "\uC124\uC815"
     m_Metadata:
       m_Items: []
   references:

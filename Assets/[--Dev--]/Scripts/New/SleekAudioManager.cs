@@ -26,6 +26,7 @@ public class SleekAudioManager : MonoBehaviour
 
         MusicToggleImage.sprite = ToggleImage[StaticData.IsSleekMusicEnabled ? 0 : 1];
         SoundToggleImage.sprite = ToggleImage[StaticData.IsSleekSoundEnabled ? 0 : 1];
+        VibrationImage.sprite = ToggleImage[StaticData.IsSleekVibrationEnabled ? 0 : 1];
 
     }
 
@@ -71,9 +72,11 @@ public class SleekAudioManager : MonoBehaviour
     {
         if (StaticData.IsSleekVibrationEnabled)
                MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
+
             StaticData.BtnClickSoundAction?.Invoke();
 
         StaticData.IsSleekVibrationEnabled = !StaticData.IsSleekVibrationEnabled;
+
         VibrationImage.sprite = ToggleImage[StaticData.IsSleekVibrationEnabled ? 0 : 1];
         Debug.Log("Vibration : = = > " + StaticData.IsSleekVibrationEnabled);
     }

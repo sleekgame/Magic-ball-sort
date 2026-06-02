@@ -18,7 +18,7 @@ public class SleekGamePlayPanel : MonoBehaviour
 
     private void Start()
     {
-        Sleek_lvlTxt.text = $"{LocalizationControl.GetLocalizationString("Level")} {SleekLevelManager.Instance.Level.Number}";
+        Sleek_lvlTxt.text = $"{LocalizationControl.GetLocalizationString("Levels")} {SleekLevelManager.Instance.Level.Number}";
         CheckUndoBtn();
     }
 

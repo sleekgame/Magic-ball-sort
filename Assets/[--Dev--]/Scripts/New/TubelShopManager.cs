@@ -38,7 +38,7 @@ public class TubelShopManager : MonoBehaviour
             }
             else
             {
-                ItemPriceTexts[i].text = "Free";
+                ItemPriceTexts[i].text = $"{LocalizationControl.GetLocalizationString("Free")}";
             }
         }
 

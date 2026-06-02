@@ -127,7 +127,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 28
-    m_Localized: Continuar
+    m_Localized: "Incr\xEDvel!"
     m_Metadata:
       m_Items: []
   - m_Id: 29
@@ -211,7 +211,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 49
-    m_Localized: "Parab\xE9ns! Voc\xEA ganhou <color=#FFD60B>{0}</color> moedas"
+    m_Localized: "Parab\xE9ns! Voc\xEA ganhou <color=#FFD60B>{0 calcolor> moedas"
     m_Metadata:
       m_Items: []
   - m_Id: 50
@@ -224,6 +224,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 52
     m_Localized: Linguagem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 53
+    m_Localized: "Configura\xE7\xF5es"
     m_Metadata:
       m_Items: []
   references:

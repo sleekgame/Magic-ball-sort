@@ -152,9 +152,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
   m_StringReference:
     m_TableReference:
-      m_TableCollectionName: 
+      m_TableCollectionName: GUID:72778c6fbf6e8444d87087096e64a431
     m_TableEntryReference:
-      m_KeyId: 0
+      m_KeyId: 50
       m_Key: 
     m_FallbackState: 0
     m_WaitForCompletion: 0

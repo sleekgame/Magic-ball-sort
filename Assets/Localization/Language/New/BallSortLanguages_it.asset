@@ -127,7 +127,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 28
-    m_Localized: Continuare
+    m_Localized: Incredibile!
     m_Metadata:
       m_Items: []
   - m_Id: 29
@@ -224,6 +224,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 52
     m_Localized: Lingua
+    m_Metadata:
+      m_Items: []
+  - m_Id: 53
+    m_Localized: Impostazioni
     m_Metadata:
       m_Items: []
   references:

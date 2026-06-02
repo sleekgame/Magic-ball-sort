@@ -128,7 +128,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 28
-    m_Localized: "Ti\u1EBFp t\u1EE5c"
+    m_Localized: "\u0110\xE1ng kinh ng\u1EA1c!"
     m_Metadata:
       m_Items: []
   - m_Id: 29
@@ -229,6 +229,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 52
     m_Localized: "Ng\xF4n ng\u1EEF"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 53
+    m_Localized: "C\xE0i \u0111\u1EB7t"
     m_Metadata:
       m_Items: []
   references:
