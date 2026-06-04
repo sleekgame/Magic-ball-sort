@@ -67,6 +67,6 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "Magic-ball-sort.slnx",
+    "dotnet.defaultSolution": "Magic-Ball-Sort-Puzzle-game.slnx",
     "dotnet.enableWorkspaceBasedDevelopment": false
 }
