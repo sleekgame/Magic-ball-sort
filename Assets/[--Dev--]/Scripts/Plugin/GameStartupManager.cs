@@ -652,16 +652,16 @@ public class GameStartupManager : MonoBehaviour
             return;
         }
 
-        // Show the interstitial ad
-        ShowInterstitial(() =>
-        {
-            // Mark that splash ad has been shown today
-            PlayerPrefs.SetString(SPLASH_AD_KEY, DateTime.Now.Date.ToString("yyyy-MM-dd"));
-            PlayerPrefs.Save();
+        // // Show the interstitial ad
+        // ShowInterstitial(() =>
+        // {
+        //     // Mark that splash ad has been shown today
+        //     PlayerPrefs.SetString(SPLASH_AD_KEY, DateTime.Now.Date.ToString("yyyy-MM-dd"));
+        //     PlayerPrefs.Save();
 
-            Debug.Log("Splash ad shown and marked as shown today");
-            onAdComplete?.Invoke();
-        });
+        //     Debug.Log("Splash ad shown and marked as shown today");
+        //     onAdComplete?.Invoke();
+        // });
     }
 
     private bool CanShowSplashAd()
