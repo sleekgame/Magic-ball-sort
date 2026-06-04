@@ -1,0 +1,8 @@
+C:/UnityProjects/Magic-ball-sort/.utmp/RelWithDebInfo/6l1a6p1q/arm64-v8a/CMakeFiles/edit_cache.dir
+C:/UnityProjects/Magic-ball-sort/.utmp/RelWithDebInfo/6l1a6p1q/arm64-v8a/CMakeFiles/rebuild_cache.dir
+C:/UnityProjects/Magic-ball-sort/.utmp/RelWithDebInfo/6l1a6p1q/arm64-v8a/GameActivity/CMakeFiles/game.dir
+C:/UnityProjects/Magic-ball-sort/.utmp/RelWithDebInfo/6l1a6p1q/arm64-v8a/GameActivity/CMakeFiles/edit_cache.dir
+C:/UnityProjects/Magic-ball-sort/.utmp/RelWithDebInfo/6l1a6p1q/arm64-v8a/GameActivity/CMakeFiles/rebuild_cache.dir
+C:/UnityProjects/Magic-ball-sort/.utmp/RelWithDebInfo/6l1a6p1q/arm64-v8a/FramePacing/CMakeFiles/swappywrapper.dir
+C:/UnityProjects/Magic-ball-sort/.utmp/RelWithDebInfo/6l1a6p1q/arm64-v8a/FramePacing/CMakeFiles/edit_cache.dir
+C:/UnityProjects/Magic-ball-sort/.utmp/RelWithDebInfo/6l1a6p1q/arm64-v8a/FramePacing/CMakeFiles/rebuild_cache.dir

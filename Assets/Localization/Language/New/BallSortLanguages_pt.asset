@@ -127,7 +127,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 28
-    m_Localized: "Incr\xEDvel!"
+    m_Localized: Continuar
     m_Metadata:
       m_Items: []
   - m_Id: 29
@@ -167,7 +167,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 38
-    m_Localized: Desafie o mundo, um passo de cada vez.
+    m_Localized: Desafie o mundo, um movimento de cada vez.
     m_Metadata:
       m_Items: []
   - m_Id: 39
