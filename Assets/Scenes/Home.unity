@@ -25190,7 +25190,7 @@ MonoBehaviour:
     State: 7
     Panel: {fileID: 430455737}
   VersionCodetxt: {fileID: 1845791359}
-  BuildCode: 47
+  BuildCode: 48
   CoinText: {fileID: 1156208124}
   CoinTxts:
   - {fileID: 1156208124}

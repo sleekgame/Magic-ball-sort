@@ -441,6 +441,8 @@ public class GameStartupManager : MonoBehaviour
         if (PlayerPrefs.GetInt("RemoveAds", 0) == 1)
         {
             Debug.Log("Ads are removed, skipping banner load.");
+                action?.Invoke();
+
             return;
         }
         Debug.Log("Attempting to show Interstitial Ad...");
