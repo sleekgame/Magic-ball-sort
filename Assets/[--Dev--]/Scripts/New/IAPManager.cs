@@ -1,4 +1,5 @@
 using System;
+using JetBrains.Annotations;
 using MoreMountains.NiceVibrations;
 using UnityEngine;
 using UnityEngine.Purchasing;
@@ -17,6 +18,8 @@ public class IAPManager : MonoBehaviour, IStoreListener
     public Text _1000CoinTxt;
 
 
+
+
     public Product _200CoinProduct;
     public Product _300CoinProduct;
     public Product _500CoinProduct;
@@ -29,9 +32,12 @@ public class IAPManager : MonoBehaviour, IStoreListener
     public static string PRODUCT_500_COINS = "coins_500";
     public static string PRODUCT_700_COINS = "coins_700";
     public static string PRODUCT_1000_COINS = "coins_1000";
+    public static string PRODUCT_REMOVE_ADS = "remove_ads";
 
     public RectTransform[] CoinTargetUI;
     public CoinAnimationHelper coinAnimationHelper;
+
+    public GameObject RemoveAdsButton;
 
     void Awake()
     {
@@ -44,6 +50,7 @@ public class IAPManager : MonoBehaviour, IStoreListener
             Destroy(gameObject);
             return;
         }
+        RemoveAdsButton.SetActive(PlayerPrefs.GetInt("RemoveAds", 0) == 0); // Show the Remove Ads button only if ads are not removed
     }
 
     void Start()
@@ -51,7 +58,7 @@ public class IAPManager : MonoBehaviour, IStoreListener
         if (storeController == null)
         {
             Debug.Log("Initializing IAP Manager...");
-           Invoke("InitializePurchasing", 1f); // Delay initialization to ensure everything is set up
+            Invoke("InitializePurchasing", 1f); // Delay initialization to ensure everything is set up
         }
         else
         {
@@ -59,17 +66,17 @@ public class IAPManager : MonoBehaviour, IStoreListener
             _300CoinTxt.text = storeController.products.WithID(PRODUCT_300_COINS)?.metadata.localizedPriceString ?? "N/A";
             _500CoinTxt.text = storeController.products.WithID(PRODUCT_500_COINS)?.metadata.localizedPriceString ?? "N/A";
             _700CoinTxt.text = storeController.products.WithID(PRODUCT_700_COINS)?.metadata.localizedPriceString ?? "N/A";
-             _1000CoinTxt.text = storeController.products.WithID(PRODUCT_1000_COINS)?.metadata.localizedPriceString ?? "N/A";
-            
+            _1000CoinTxt.text = storeController.products.WithID(PRODUCT_1000_COINS)?.metadata.localizedPriceString ?? "N/A";
+
             Debug.Log("IAP Manager already initialized. 1");
         }
 
     }
-   bool HasInternet()
+    bool HasInternet()
     {
         return Application.internetReachability != NetworkReachability.NotReachable;
     }
-    
+
 
     public void InitializePurchasing()
     {
@@ -84,18 +91,19 @@ public class IAPManager : MonoBehaviour, IStoreListener
             return;
         }
 
-        var builder = ConfigurationBuilder.Instance(StandardPurchasingModule.Instance() );
+        var builder = ConfigurationBuilder.Instance(StandardPurchasingModule.Instance());
 
         builder.AddProduct(PRODUCT_200_COINS, ProductType.Consumable);
         builder.AddProduct(PRODUCT_300_COINS, ProductType.Consumable);
         builder.AddProduct(PRODUCT_500_COINS, ProductType.Consumable);
         builder.AddProduct(PRODUCT_700_COINS, ProductType.Consumable);
         builder.AddProduct(PRODUCT_1000_COINS, ProductType.Consumable);
+        builder.AddProduct(PRODUCT_REMOVE_ADS, ProductType.NonConsumable);
 
         UnityPurchasing.Initialize(this, builder);
 
     }
-      void BuyProductID(string productId)
+    void BuyProductID(string productId)
     {
         if (!HasInternet())
         {
@@ -124,8 +132,8 @@ public class IAPManager : MonoBehaviour, IStoreListener
 
 
         if (StaticData.IsSleekVibrationEnabled)
-               MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
-            StaticData.BtnClickSoundAction?.Invoke();
+            MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
+        StaticData.BtnClickSoundAction?.Invoke();
 
         if (storeController == null)
         {
@@ -136,87 +144,109 @@ public class IAPManager : MonoBehaviour, IStoreListener
         BuyProductID(PRODUCT_200_COINS);
     }
 
-        public void Buy300Coins() // Call this method when the user clicks the "Buy 300 Coins" button
+    public void Buy300Coins() // Call this method when the user clicks the "Buy 300 Coins" button
+    {
+        if (!HasInternet())
         {
-                if (!HasInternet())
-                {
-                    StaticData.MassageAction?.Invoke("No internet connection");
-                    return;
-                }
-            if (StaticData.IsSleekVibrationEnabled)
-               MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
-            StaticData.BtnClickSoundAction?.Invoke();
-
-            if (storeController == null)
-            {
-                Debug.LogError("Purchase failed: IAP Manager is not initialized.");
-                StaticData.MassageAction?.Invoke("Purchase failed!");
-                return;
-            }
-            BuyProductID(PRODUCT_300_COINS);
+            StaticData.MassageAction?.Invoke("No internet connection");
+            return;
         }
+        if (StaticData.IsSleekVibrationEnabled)
+            MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
+        StaticData.BtnClickSoundAction?.Invoke();
 
-        public void Buy500Coins() // Call this method when the user clicks the "Buy 500 Coins" button
+        if (storeController == null)
         {
-                if (!HasInternet())
-                    {
-                        StaticData.MassageAction?.Invoke("No internet connection");
-                        return;
-                    }
-            if (StaticData.IsSleekVibrationEnabled)
-               MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
-            StaticData.BtnClickSoundAction?.Invoke();
-
-            if (storeController == null)
-            {
-                Debug.LogError("Purchase failed: IAP Manager is not initialized.");
-                StaticData.MassageAction?.Invoke("Purchase failed");
-                return;
-            }
-            BuyProductID(PRODUCT_500_COINS);
+            Debug.LogError("Purchase failed: IAP Manager is not initialized.");
+            StaticData.MassageAction?.Invoke("Purchase failed!");
+            return;
         }
+        BuyProductID(PRODUCT_300_COINS);
+    }
 
-        public void Buy700Coins() // Call this method when the user clicks the "Buy 700 Coins" button
+    public void Buy500Coins() // Call this method when the user clicks the "Buy 500 Coins" button
+    {
+        if (!HasInternet())
         {
-                if (!HasInternet())
-                    {
-                        StaticData.MassageAction?.Invoke("No internet connection");
-                        return;
-                    }
-            if (StaticData.IsSleekVibrationEnabled)
-               MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
-            StaticData.BtnClickSoundAction?.Invoke();
-
-            if (storeController == null)
-            {
-                Debug.LogError("Purchase failed: IAP Manager is not initialized.");
-                StaticData.MassageAction?.Invoke("Purchase failed!");
-                return;
-            }
-            BuyProductID(PRODUCT_700_COINS);
+            StaticData.MassageAction?.Invoke("No internet connection");
+            return;
         }
+        if (StaticData.IsSleekVibrationEnabled)
+            MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
+        StaticData.BtnClickSoundAction?.Invoke();
 
-        public void Buy1000Coins() // Call this method when the user clicks the "Buy 1000 Coins" button
+        if (storeController == null)
         {
-                if (!HasInternet())
-                    {
-                        StaticData.MassageAction?.Invoke("No internet connection");
-                        return;
-                    }
-            if (StaticData.IsSleekVibrationEnabled)
-               MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
-            StaticData.BtnClickSoundAction?.Invoke();
-
-            if (storeController == null)
-            {
-                Debug.LogError("Purchase failed: IAP Manager is not initialized.");
-                StaticData.MassageAction?.Invoke("Purchase failed!");
-                return;
-            }
-            BuyProductID(PRODUCT_1000_COINS);
+            Debug.LogError("Purchase failed: IAP Manager is not initialized.");
+            StaticData.MassageAction?.Invoke("Purchase failed");
+            return;
         }
+        BuyProductID(PRODUCT_500_COINS);
+    }
 
-     bool IsInitialized()
+    public void Buy700Coins() // Call this method when the user clicks the "Buy 700 Coins" button
+    {
+        if (!HasInternet())
+        {
+            StaticData.MassageAction?.Invoke("No internet connection");
+            return;
+        }
+        if (StaticData.IsSleekVibrationEnabled)
+            MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
+        StaticData.BtnClickSoundAction?.Invoke();
+
+        if (storeController == null)
+        {
+            Debug.LogError("Purchase failed: IAP Manager is not initialized.");
+            StaticData.MassageAction?.Invoke("Purchase failed!");
+            return;
+        }
+        BuyProductID(PRODUCT_700_COINS);
+    }
+
+    public void Buy1000Coins() // Call this method when the user clicks the "Buy 1000 Coins" button
+    {
+        if (!HasInternet())
+        {
+            StaticData.MassageAction?.Invoke("No internet connection");
+            return;
+        }
+        if (StaticData.IsSleekVibrationEnabled)
+            MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
+        StaticData.BtnClickSoundAction?.Invoke();
+
+        if (storeController == null)
+        {
+            Debug.LogError("Purchase failed: IAP Manager is not initialized.");
+            StaticData.MassageAction?.Invoke("Purchase failed!");
+            return;
+        }
+        BuyProductID(PRODUCT_1000_COINS);
+    }
+
+    public void BuyRemoveAds() // Call this method when the user clicks the "Remove Ads" button
+    {
+
+
+        if (!HasInternet())
+        {
+            StaticData.MassageAction?.Invoke("No internet connection");
+            return;
+        }
+        if (StaticData.IsSleekVibrationEnabled)
+            MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
+        StaticData.BtnClickSoundAction?.Invoke();
+
+        if (storeController == null)
+        {
+            Debug.LogError("Purchase failed: IAP Manager is not initialized.");
+            StaticData.MassageAction?.Invoke("Purchase failed!");
+            return;
+        }
+        BuyProductID(PRODUCT_REMOVE_ADS);
+    }
+
+    bool IsInitialized()
     {
         // Only say we are initialized if both the Purchasing references are set.
         return storeController != null && storeExtensionProvider != null;
@@ -229,7 +259,7 @@ public class IAPManager : MonoBehaviour, IStoreListener
         storeController = controller;
         storeExtensionProvider = extensions;
 
-         _200CoinProduct = storeController.products.WithID(PRODUCT_200_COINS);
+        _200CoinProduct = storeController.products.WithID(PRODUCT_200_COINS);
 
         if (_200CoinProduct != null && _200CoinProduct.availableToPurchase)
         {
@@ -284,13 +314,13 @@ public class IAPManager : MonoBehaviour, IStoreListener
         Debug.Log("Purchase successful: " + args.purchasedProduct.definition.id);
         if (args.purchasedProduct.definition.id == PRODUCT_200_COINS)
         {
-            coinAnimationHelper.PlayCoinAnimation(CoinTargetUI[0].position,200);
+            coinAnimationHelper.PlayCoinAnimation(CoinTargetUI[0].position, 200);
             StaticData.GameCoin += 200; // Add 200 coins to the player's total
             Debug.Log("Coins Purchased! 200 coins added.");
         }
         else if (args.purchasedProduct.definition.id == PRODUCT_300_COINS)
         {
-            coinAnimationHelper.PlayCoinAnimation(CoinTargetUI[1].position,300);
+            coinAnimationHelper.PlayCoinAnimation(CoinTargetUI[1].position, 300);
 
             StaticData.GameCoin += 300; // Add 300 coins to the player's total
             Debug.Log("Coins Purchased! 300 coins added.");
@@ -298,7 +328,7 @@ public class IAPManager : MonoBehaviour, IStoreListener
         }
         else if (args.purchasedProduct.definition.id == PRODUCT_500_COINS)
         {
-            coinAnimationHelper.PlayCoinAnimation(CoinTargetUI[2].position,500);
+            coinAnimationHelper.PlayCoinAnimation(CoinTargetUI[2].position, 500);
 
             StaticData.GameCoin += 500; // Add 500 coins to the player's total
             Debug.Log("Coins Purchased! 500 coins added.");
@@ -306,7 +336,7 @@ public class IAPManager : MonoBehaviour, IStoreListener
         }
         else if (args.purchasedProduct.definition.id == PRODUCT_700_COINS)
         {
-            coinAnimationHelper.PlayCoinAnimation(CoinTargetUI[3].position,700);
+            coinAnimationHelper.PlayCoinAnimation(CoinTargetUI[3].position, 700);
 
             StaticData.GameCoin += 700; // Add 700 coins to the player's total
             Debug.Log("Coins Purchased! 700 coins added.");
@@ -314,12 +344,22 @@ public class IAPManager : MonoBehaviour, IStoreListener
         }
         else if (args.purchasedProduct.definition.id == PRODUCT_1000_COINS)
         {
-            coinAnimationHelper.PlayCoinAnimation(CoinTargetUI[4].position,1000);
+            coinAnimationHelper.PlayCoinAnimation(CoinTargetUI[4].position, 1000);
 
             StaticData.GameCoin += 1000; // Add 1000 coins to the player's total
             Debug.Log("Coins Purchased! 1000 coins added.");
 
         }
+
+
+        if (args.purchasedProduct.definition.id == PRODUCT_REMOVE_ADS)
+        {
+            PlayerPrefs.SetInt("RemoveAds", 1);
+            PlayerPrefs.Save();
+            RemoveAdsButton.SetActive(PlayerPrefs.GetInt("RemoveAds", 0) == 0); // Show the Remove Ads button only if ads are not removed
+            StaticData.RemoveAdCallBackAction?.Invoke();
+        }
+
         Debug.Log("Coins Purchased!");
         GameStartupManager.lastInterstitialTime = DateTime.Now;
 

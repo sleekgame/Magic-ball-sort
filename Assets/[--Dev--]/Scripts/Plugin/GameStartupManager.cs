@@ -69,6 +69,15 @@ public class GameStartupManager : MonoBehaviour
 
     public static float GetBannerHight() => Instance.banner.GetHeightInPixels();
 
+    void OnEnable()
+    {
+        StaticData.RemoveAdCallBackAction += RemoveAdCallBack;
+    }
+
+    void OnDisable()
+    {
+        StaticData.RemoveAdCallBackAction -= RemoveAdCallBack;
+    }
     void Awake()
     {
         if (Instance == null)
@@ -90,8 +99,8 @@ public class GameStartupManager : MonoBehaviour
         yield return LoadSavedLanguageCoroutine();
 
     }
-    
-     public static IEnumerator LoadSavedLanguageCoroutine()
+
+    public static IEnumerator LoadSavedLanguageCoroutine()
     {
         yield return LocalizationSettings.InitializationOperation;
 
@@ -249,8 +258,8 @@ public class GameStartupManager : MonoBehaviour
     {
         adLoadQueue.Enqueue(LoadBanner);
         adLoadQueue.Enqueue(LoadInterstitial);
-        adLoadQueue.Enqueue(LoadRewarded);
         adLoadQueue.Enqueue(LoadAppOpen);
+        adLoadQueue.Enqueue(LoadRewarded);
     }
 
     IEnumerator ProcessAdQueue()
@@ -270,6 +279,13 @@ public class GameStartupManager : MonoBehaviour
     public static bool IsBannerON = false;
     public void LoadBanner()
     {
+
+        if (PlayerPrefs.GetInt("RemoveAds", 0) == 1)
+        {
+            Debug.Log("Ads are removed, skipping banner load.");
+            return;
+        }
+
         OnBannerUiHide?.Invoke();
 
         if (!HasInternet() && banner != null && !adsReady) return;
@@ -294,6 +310,11 @@ public class GameStartupManager : MonoBehaviour
 
     public void ShowBanner()
     {
+        if (PlayerPrefs.GetInt("RemoveAds", 0) == 1)
+        {
+            Debug.Log("Ads are removed, skipping banner load.");
+            return;
+        }
         if (banner != null && !IsBannerON)
         {
             IsBannerON = true;
@@ -316,6 +337,9 @@ public class GameStartupManager : MonoBehaviour
         IsBannerON = false;
         if (banner != null)
             banner.Hide();
+            
+
+            Debug.Log("VVV Invoking Banner UI Hide Event");
         OnBannerUiHide?.Invoke();
     }
 
@@ -360,6 +384,11 @@ public class GameStartupManager : MonoBehaviour
 
     void LoadInterstitial()
     {
+        if (PlayerPrefs.GetInt("RemoveAds", 0) == 1)
+        {
+            Debug.Log("Ads are removed, skipping banner load.");
+            return;
+        }
         if (!HasInternet() && interstitial != null && !adsReady) return;
         Debug.Log("Loading Interstitial Ad...");
 
@@ -409,6 +438,11 @@ public class GameStartupManager : MonoBehaviour
 
     public void ShowInterstitial(Action action = null)
     {
+        if (PlayerPrefs.GetInt("RemoveAds", 0) == 1)
+        {
+            Debug.Log("Ads are removed, skipping banner load.");
+            return;
+        }
         Debug.Log("Attempting to show Interstitial Ad...");
         if (interstitial != null && interstitial.CanShowAd())
         {
@@ -527,6 +561,11 @@ public class GameStartupManager : MonoBehaviour
 
     void LoadAppOpen()
     {
+        if (PlayerPrefs.GetInt("RemoveAds", 0) == 1)
+        {
+            Debug.Log("Ads are removed, skipping banner load.");
+            return;
+        }
         if (!HasInternet() && appOpen != null && !adsReady) return;
         Debug.Log("Loading App Open Ad...");
 
@@ -541,6 +580,11 @@ public class GameStartupManager : MonoBehaviour
 
     public void ShowAppOpen()
     {
+        if (PlayerPrefs.GetInt("RemoveAds", 0) == 1)
+        {
+            Debug.Log("Ads are removed, skipping banner load.");
+            return;
+        }
         if (appOpen != null)
         {
             appOpen.Show();
@@ -651,7 +695,6 @@ public class GameStartupManager : MonoBehaviour
             onAdComplete?.Invoke();
             return;
         }
-
         // // Show the interstitial ad
         // ShowInterstitial(() =>
         // {
@@ -676,6 +719,26 @@ public class GameStartupManager : MonoBehaviour
 
         // Check if different day
         return DateTime.Now.Date > lastDate.Date;
+    }
+
+
+    void RemoveAdCallBack()
+    {
+        Debug.Log("RemoveAdCallBack invoked in GameStartupManager.");
+        if (PlayerPrefs.GetInt("RemoveAds", 0) == 1)
+        {
+            Debug.Log("Ads are removed, invoking banner hide.");
+            HideBanner();
+            Debug.Log("Ads are removed, invoking interstitial and app open hide.");
+
+            if (interstitial != null)
+                interstitial.Destroy();
+
+            if (appOpen != null)
+                appOpen.Destroy();
+            interstitial = null;
+            appOpen = null;
+        }
     }
 
     #endregion

@@ -56,6 +56,7 @@ namespace MainMenu
                             {
 
                                 bottomUIContainer.padding.top = -140; // Adjust this value as needed based on your banner height and design
+                                LayoutRebuilder.ForceRebuildLayoutImmediate(bottomUIContainer.GetComponent<RectTransform>());
 
 
                                 Debug.Log($"VVV Adjusted bottom UI padding for banner: {bottomUIContainer.padding.bottom}px");
@@ -63,8 +64,11 @@ namespace MainMenu
                         };
             GameStartupManager.OnBannerUiHide += () =>
             {
+                Debug.Log("VVV Banner UI Hide Event Triggered");
+                // bottomUIContainer.padding.top = -70; // Adjust this value as needed based on your banner height and design
 
-                bottomUIContainer.padding.top = -70; // Adjust this value as needed based on your banner height and design
+                bottomUIContainer.padding.top = -70;
+                LayoutRebuilder.ForceRebuildLayoutImmediate(bottomUIContainer.GetComponent<RectTransform>());
             };
             GameObject.Find("[--StartupLoader--]").GetComponent<GameStartupManager>().LoadBanner();
             CointxtUpadte();

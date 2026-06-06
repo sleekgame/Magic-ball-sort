@@ -11,10 +11,14 @@ public class StaticData
 
     public static Action<string> LoadSceneAction = delegate { };
 
-public static Action<string> MassageAction = delegate { };
+    public static Action<string> MassageAction = delegate { };
     public static Action CoinTxtUpdateAction = delegate { };
 
-    public static Action BtnClickSoundAction = delegate{};
+    public static Action BtnClickSoundAction = delegate { };
+
+    public static Action RemoveAdCallBackAction = delegate { };
+
+ 
 
     public static int LevelCount = 6;
     public static bool IsFirstTimeOpenaAppOpen = false;
