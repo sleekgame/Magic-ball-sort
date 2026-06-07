@@ -231,6 +231,7 @@ public class DailyRewardManager : MonoBehaviour
         UpdateUI_VisualsOnly();
 
         yield return new WaitForSeconds(0.5f); // Wait a bit so user sees the checkmark
+        CloseRewardWindow();
     }
 
     private void AddGold(int amount)

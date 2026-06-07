@@ -230,6 +230,10 @@ MonoBehaviour:
     m_Localized: Ayarlar
     m_Metadata:
       m_Items: []
+  - m_Id: 54
+    m_Localized: Tema
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
