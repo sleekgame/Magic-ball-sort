@@ -111,6 +111,7 @@ namespace Gameplay
 
         public GameObject goldParticle;
 
+        [SerializeField] private InAppReviewManager ReviewManager;
 
 
         // Call this method from your UI Button OnClick!
@@ -351,6 +352,12 @@ namespace Gameplay
         {
             if (StaticData.IsSleekVibrationEnabled)
                 MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
+
+            if (SleekLevelManager.Instance.Level.Number == 2)
+            {
+                ReviewManager.ShowReview();
+
+            }
 
             StaticData.BtnClickSoundAction?.Invoke();
 

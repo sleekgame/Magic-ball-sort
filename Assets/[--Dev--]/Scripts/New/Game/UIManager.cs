@@ -22,17 +22,18 @@ namespace Gameplay
 
         [SerializeField] Sprite[] BackgroundSprite;
         [SerializeField] UnityEngine.UI.Image BackGroundimage;
-      
+
+
 
         private void Awake()
         {
-            Instance = this;     
+            Instance = this;
             Debug.Log("UI Manager + Game Scene");
 
-            BackGroundimage.sprite = BackgroundSprite[StaticData.CurrantThemeIndex];      
+            BackGroundimage.sprite = BackgroundSprite[StaticData.CurrantThemeIndex];
         }
 
-        
+
 
         private void OnEnable()
         {
@@ -48,7 +49,7 @@ namespace Gameplay
 
         private void Sleek_Level_Manager_OnLevel_Completed()
         {
-            
+
             StartCoroutine(Sleek_Level_Completed_Enumerator());
         }
 
@@ -56,6 +57,7 @@ namespace Gameplay
         {
             // StaticData.WinEffect?.Invoke();
             yield return new WaitForSeconds(1f);
+
 
             Firebase.Analytics.FirebaseAnalytics.LogEvent(
 Firebase.Analytics.FirebaseAnalytics.EventLevelUp,
@@ -72,7 +74,7 @@ new Firebase.Analytics.Parameter[] {
 
 
             if (StaticData.IsSleekVibrationEnabled)
-                 MMVibrationManager.Haptic(HapticTypes.Success, false, true, this);
+                MMVibrationManager.Haptic(HapticTypes.Success, false, true, this);
 
             //LevelCompalate_LevelText.text = $"Level {SleekLevelManager.Instance.Level.Number}";
             level_Complete_Panel.gameObject.SetActive(true);
