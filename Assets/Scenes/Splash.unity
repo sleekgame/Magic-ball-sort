@@ -1492,8 +1492,8 @@ MonoBehaviour:
       Rewarded: ca-app-pub-1570859923670870/6553600638
       Native: 
   appOpenDelaySeconds: 30
-  TestMode: 1
-  IsAnalyticsEnabled: 0
+  TestMode: 0
+  IsAnalyticsEnabled: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
