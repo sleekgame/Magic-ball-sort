@@ -124,6 +124,81 @@ public class GameStartupManager : MonoBehaviour
     void Start()
     {
         StartCoroutine(StartGame());
+       #if UNITY_ANDROID && !UNITY_EDITOR
+        CheckPrivateDNS();
+#endif
+    }
+     private void CheckPrivateDNS()
+    {
+        try
+        {
+            using (AndroidJavaClass settingsGlobal =
+                   new AndroidJavaClass("android.provider.Settings$Global"))
+            using (AndroidJavaClass unityPlayer =
+                   new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+            {
+                AndroidJavaObject activity =
+                    unityPlayer.GetStatic<AndroidJavaObject>("currentActivity");
+
+                AndroidJavaObject resolver =
+                    activity.Call<AndroidJavaObject>("getContentResolver");
+
+                string dnsMode = settingsGlobal.CallStatic<string>(
+                    "getString",
+                    resolver,
+                    "private_dns_mode"
+                );
+
+                if (!string.IsNullOrEmpty(dnsMode) &&
+                    dnsMode.ToLower() != "off")
+                {
+                    ShowPopup(activity);
+                }
+            }
+        }
+        catch (System.Exception e)
+        {
+            Debug.Log("DNS Check Error: " + e.Message);
+        }
+    }
+
+    private void ShowPopup(AndroidJavaObject activity)
+    {
+        activity.Call("runOnUiThread", new AndroidJavaRunnable(() =>
+        {
+            AndroidJavaObject builder =
+                new AndroidJavaObject(
+                    "android.app.AlertDialog$Builder",
+                    activity);
+
+            builder.Call<AndroidJavaObject>("setTitle",
+                "Private DNS Detected");
+
+            builder.Call<AndroidJavaObject>("setMessage",
+                "Your phone is using Private DNS.\n\n" +
+                "This may block ads from loading.\n\n" +
+                "To disable:\n" +
+                "1. Open Settings\n" +
+                "2. Network & Internet\n" +
+                "3. Private DNS\n" +
+                "4. Select Off or Automatic\n" +
+                "5. Save changes");
+
+            builder.Call<AndroidJavaObject>("setCancelable", false);
+
+            builder.Call<AndroidJavaObject>(
+                "setPositiveButton",
+                "Open Settings",
+                new DialogClickListener(activity));
+
+            builder.Call<AndroidJavaObject>(
+                "setNegativeButton",
+                "Later",
+                null);
+
+            AndroidJavaObject dialog = builder.Call<AndroidJavaObject>("create");
+            dialog.Call("show");
+        }));
     }
 
     bool HasInternet()
@@ -744,4 +819,25 @@ public class GameStartupManager : MonoBehaviour
     }
 
     #endregion
+}
+
+public class DialogClickListener : AndroidJavaProxy
+{
+    private AndroidJavaObject activity;
+
+    public DialogClickListener(AndroidJavaObject activity)
+        : base("android.content.DialogInterface$OnClickListener")
+    {
+        this.activity = activity;
+    }
+
+    public void onClick(AndroidJavaObject dialog, int which)
+    {
+        AndroidJavaObject intent =
+            new AndroidJavaObject(
+                "android.content.Intent",
+                "android.settings.WIRELESS_SETTINGS");
+
+        activity.Call("startActivity", intent);
+    }
 }
