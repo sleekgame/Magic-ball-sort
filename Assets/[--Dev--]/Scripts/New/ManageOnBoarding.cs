@@ -1,7 +1,5 @@
 using DG.Tweening;
 using Firebase.Analytics;
-using GoogleMobileAds.Api;
-// using MoreMountains.NiceVibrations;
 using MoreMountains.NiceVibrations;
 using MainMenu;
 using System.Collections;

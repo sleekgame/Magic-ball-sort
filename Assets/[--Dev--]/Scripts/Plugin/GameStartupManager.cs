@@ -8,18 +8,18 @@ using UnityEngine.SceneManagement;
 using Firebase;
 using Firebase.RemoteConfig;
 
-using GoogleMobileAds.Api;
 using Google.Play.AppUpdate;
 using Firebase.Crashlytics;
-using UnityEditor.Analytics;
 using Firebase.Analytics;
 using UnityEngine.Localization.Settings;
 using UnityEngine.Localization;
+using Unity.Services.LevelPlay;
 
 [Serializable]
 public class AdSetting
 {
     public int LevelCound_On_Ads_Start;
+    public string AppKey;
     public string AppOpen;
     public string Banner;
     public string Interstitial;
@@ -49,14 +49,17 @@ public class GameStartupManager : MonoBehaviour
     float progress;
     public RemoteConfigData configData;
 
-    BannerView banner;
-    InterstitialAd interstitial;
-    RewardedAd rewarded;
-    AppOpenAd appOpen;
+    LevelPlayBannerAd banner;
+    LevelPlayInterstitialAd interstitial;
+    LevelPlayRewardedAd rewarded;
 
     Queue<Action> adLoadQueue = new Queue<Action>();
 
     bool adsReady = false;
+    bool adsInitFailed = false;
+    bool isInterstitialAdLoading = false;
+    Action pendingInterstitialAction;
+    bool rewardedEarned = false;
 
     public static DateTime lastInterstitialTime;
     public int appOpenDelaySeconds = 10; // change delay here
@@ -67,7 +70,7 @@ public class GameStartupManager : MonoBehaviour
 
     [SerializeField] bool IsAnalyticsEnabled = false;
 
-    public static float GetBannerHight() => Instance.banner.GetHeightInPixels();
+    public static float GetBannerHight() => Instance != null && Instance.banner != null ? Instance.banner.GetAdSize().Height : 0f;
 
     void OnEnable()
     {
@@ -77,6 +80,15 @@ public class GameStartupManager : MonoBehaviour
     void OnDisable()
     {
         StaticData.RemoveAdCallBackAction -= RemoveAdCallBack;
+    }
+
+    void OnDestroy()
+    {
+        LevelPlay.OnInitSuccess -= HandleLevelPlayInitSuccess;
+        LevelPlay.OnInitFailed -= HandleLevelPlayInitFailed;
+        banner?.DestroyAd();
+        interstitial?.DestroyAd();
+        rewarded?.DestroyAd();
     }
     void Awake()
     {
@@ -260,7 +272,7 @@ public class GameStartupManager : MonoBehaviour
             yield return new WaitUntil(() => activateTask.IsCompleted);
 
 
-            string key = TestMode ? "Ad_Test_Android" : "Ad_Manager_Android";
+            string key = TestMode ? "Ad_Test_Android" : "Ad_Manager_Android_IronSource";
 
             string json = FirebaseRemoteConfig.DefaultInstance
                 .GetValue(key).StringValue;
@@ -274,17 +286,7 @@ public class GameStartupManager : MonoBehaviour
         if (HasInternet())
         {
 
-            // AdMob Init
-            MobileAds.RaiseAdEventsOnUnityMainThread = true;
-
-            adsReady = false;
-
-            MobileAds.Initialize(init =>
-            {
-                adsReady = true;
-            });
-
-            yield return new WaitUntil(() => adsReady);
+            yield return StartCoroutine(InitializeLevelPlay());
         }
 
         UpdateProgress(55);
@@ -333,7 +335,6 @@ public class GameStartupManager : MonoBehaviour
     {
         adLoadQueue.Enqueue(LoadBanner);
         adLoadQueue.Enqueue(LoadInterstitial);
-        adLoadQueue.Enqueue(LoadAppOpen);
         adLoadQueue.Enqueue(LoadRewarded);
     }
 
@@ -349,12 +350,90 @@ public class GameStartupManager : MonoBehaviour
         }
     }
 
+    IEnumerator InitializeLevelPlay()
+    {
+#if !UNITY_ANDROID && !UNITY_IOS
+        Debug.LogWarning("LevelPlay ads are only initialized for Android/iOS builds.");
+        yield break;
+#else
+        string appKey = GetLevelPlayAppKey();
+
+        if (string.IsNullOrEmpty(appKey))
+        {
+            Debug.LogWarning("LevelPlay AppKey is missing from remote config. Add AdSetting.AppKey for ironSource.");
+            yield break;
+        }
+
+        adsReady = false;
+        adsInitFailed = false;
+
+        LevelPlay.OnInitSuccess -= HandleLevelPlayInitSuccess;
+        LevelPlay.OnInitFailed -= HandleLevelPlayInitFailed;
+        LevelPlay.OnInitSuccess += HandleLevelPlayInitSuccess;
+        LevelPlay.OnInitFailed += HandleLevelPlayInitFailed;
+        LevelPlay.SetPauseGame(true);
+        LevelPlay.Init(appKey);
+
+        float initStartTime = Time.realtimeSinceStartup;
+        yield return new WaitUntil(() => adsReady || adsInitFailed || Time.realtimeSinceStartup - initStartTime > 10f);
+
+        if (!adsReady && !adsInitFailed)
+        {
+            adsInitFailed = true;
+            Debug.LogWarning("LevelPlay initialization timed out.");
+        }
+#endif
+    }
+
+    void HandleLevelPlayInitSuccess(LevelPlayConfiguration configuration)
+    {
+        adsReady = true;
+        adsInitFailed = false;
+        Debug.Log("LevelPlay initialized successfully: " + configuration);
+    }
+
+    void HandleLevelPlayInitFailed(LevelPlayInitError error)
+    {
+        adsReady = false;
+        adsInitFailed = true;
+        Debug.LogError("LevelPlay initialization failed: " + error);
+    }
+
+    string GetLevelPlayAppKey()
+    {
+        string appKey = configData?.AdSetting?.AppKey;
+
+        if (string.IsNullOrEmpty(appKey))
+            appKey = configData?.AdSetting?.AppOpen;
+
+        return appKey;
+    }
+
+    bool CanLoadAds()
+    {
+        return HasInternet() && adsReady && configData != null && configData.AdSetting != null;
+    }
+
+    bool HasAdUnit(string adUnitId, string adType)
+    {
+        if (!string.IsNullOrEmpty(adUnitId))
+            return true;
+
+        Debug.LogWarning("LevelPlay " + adType + " ad unit id is missing from remote config.");
+        return false;
+    }
+
+    bool ShouldShowBannerInCurrentScene()
+    {
+        string activeScene = SceneManager.GetActiveScene().name;
+        return activeScene == "Home" || activeScene == "Game";
+    }
+
 
     #region Banner
     public static bool IsBannerON = false;
     public void LoadBanner()
     {
-
         if (PlayerPrefs.GetInt("RemoveAds", 0) == 1)
         {
             Debug.Log("Ads are removed, skipping banner load.");
@@ -363,24 +442,25 @@ public class GameStartupManager : MonoBehaviour
 
         OnBannerUiHide?.Invoke();
 
-        if (!HasInternet() && banner != null && !adsReady) return;
+        if (!CanLoadAds() || !HasAdUnit(configData.AdSetting.Banner, "banner"))
+            return;
 
-        banner?.Destroy();
+        banner?.DestroyAd();
         banner = null;
-        banner = new BannerView(configData.AdSetting.Banner,
-            AdSize.Banner, AdPosition.Bottom);
 
-        banner.LoadAd(new AdRequest());
+        LevelPlayBannerAd.Config bannerConfig = new LevelPlayBannerAd.Config.Builder()
+            .SetSize(LevelPlayAdSize.BANNER)
+            .SetPosition(LevelPlayBannerPosition.BottomCenter)
+            .SetDisplayOnLoad(false)
+            .SetRespectSafeArea(true)
+            .Build();
+
+        banner = new LevelPlayBannerAd(configData.AdSetting.Banner, bannerConfig);
         BannerHandle(banner);
+        IsBannerON = ShouldShowBannerInCurrentScene();
 
-
-        if (SceneManager.GetActiveScene().name == "Home" || SceneManager.GetActiveScene().name == "Game")
-            banner.Show();
-        else
-            banner.Hide();
-        OnBannerUiShow?.Invoke();
-
-        IsBannerON = true;
+        Debug.Log("Loading LevelPlay banner ad...");
+        banner.LoadAd();
     }
 
     public void ShowBanner()
@@ -390,19 +470,17 @@ public class GameStartupManager : MonoBehaviour
             Debug.Log("Ads are removed, skipping banner load.");
             return;
         }
-        if (banner != null && !IsBannerON)
+
+        if (banner != null)
         {
             IsBannerON = true;
-            banner.Show();
+            banner.ShowAd();
 
-            // Todo if banner has so need to move up the bottom container, add this code
             Debug.Log("VVV Invoking Banner UI Show Event");
             OnBannerUiShow?.Invoke();
-
         }
         else
         {
-            IsBannerON = false;
             LoadBanner();
         }
     }
@@ -411,45 +489,57 @@ public class GameStartupManager : MonoBehaviour
     {
         IsBannerON = false;
         if (banner != null)
-            banner.Hide();
-            
+            banner.HideAd();
 
-            Debug.Log("VVV Invoking Banner UI Hide Event");
+        Debug.Log("VVV Invoking Banner UI Hide Event");
         OnBannerUiHide?.Invoke();
     }
 
-    void BannerHandle(BannerView bannerView)
+    void BannerHandle(LevelPlayBannerAd bannerAd)
     {
-        bannerView.OnBannerAdLoaded += () =>
-{
-    // Raised when an ad is loaded into the banner view.
-};
-        bannerView.OnBannerAdLoadFailed += (LoadAdError error) =>
+        bannerAd.OnAdLoaded += adInfo =>
         {
-            IsBannerON = false;
-            // Raised when an ad fails to load into the banner view.
-        };
-        bannerView.OnAdPaid += (AdValue adValue) =>
-        {
-            // Raised when the ad is estimated to have earned money.
-        };
-        bannerView.OnAdImpressionRecorded += () =>
-        {
-            // Raised when an impression is recorded for an ad.
-        };
-        bannerView.OnAdClicked += () =>
-        {
-            // Raised when a click is recorded for an ad.
-        };
-        bannerView.OnAdFullScreenContentOpened += () =>
-        {
+            Debug.Log("LevelPlay banner loaded: " + adInfo);
 
-            // Raised when an ad opened full screen content.
+            if (ShouldShowBannerInCurrentScene() && IsBannerON)
+            {
+                bannerAd.ShowAd();
+                OnBannerUiShow?.Invoke();
+            }
+            else
+            {
+                bannerAd.HideAd();
+            }
         };
-        bannerView.OnAdFullScreenContentClosed += () =>
+
+        bannerAd.OnAdLoadFailed += error =>
         {
             IsBannerON = false;
-            // Raised when the ad closed full screen content.
+            OnBannerUiHide?.Invoke();
+            Debug.LogWarning("LevelPlay banner failed to load: " + error);
+        };
+
+        bannerAd.OnAdDisplayed += adInfo =>
+        {
+            Debug.Log("LevelPlay banner displayed: " + adInfo);
+        };
+
+        bannerAd.OnAdDisplayFailed += (adInfo, error) =>
+        {
+            IsBannerON = false;
+            OnBannerUiHide?.Invoke();
+            Debug.LogWarning("LevelPlay banner failed to display: " + error);
+        };
+
+        bannerAd.OnAdClicked += adInfo =>
+        {
+            Debug.Log("LevelPlay banner clicked: " + adInfo);
+        };
+
+        bannerAd.OnAdCollapsed += adInfo =>
+        {
+            IsBannerON = false;
+            OnBannerUiHide?.Invoke();
         };
     }
 
@@ -464,50 +554,65 @@ public class GameStartupManager : MonoBehaviour
             Debug.Log("Ads are removed, skipping banner load.");
             return;
         }
-        if (!HasInternet() && interstitial != null && !adsReady) return;
-        Debug.Log("Loading Interstitial Ad...");
 
-        InterstitialAd.Load(configData.AdSetting.Interstitial,
-        new AdRequest(),
-        (ad, error) =>
+        if (!CanLoadAds() || !HasAdUnit(configData.AdSetting.Interstitial, "interstitial"))
+            return;
+
+        if (interstitial == null)
         {
-            Debug.Log("Interstitial Ad Load Callback: " + (error == null ? "Success" : "Failed - " + error.GetMessage()));
+            interstitial = new LevelPlayInterstitialAd(configData.AdSetting.Interstitial);
+            InterstialeHandle(interstitial);
+        }
 
-            if (error == null)
-            {
-                interstitial = ad;
-                InterstialeHandle(ad);
-            }
-        });
+        if (isInterstitialAdLoading || interstitial.IsAdReady())
+            return;
+
+        isInterstitialAdLoading = true;
+        Debug.Log("Loading LevelPlay interstitial ad...");
+        interstitial.LoadAd();
     }
 
 
-    void InterstialeHandle(InterstitialAd interstitialAd)
+    void InterstialeHandle(LevelPlayInterstitialAd interstitialAd)
     {
-        interstitialAd.OnAdPaid += (AdValue adValue) =>
-{
-    // Raised when the ad is estimated to have earned money.
-};
-        interstitialAd.OnAdImpressionRecorded += () =>
+        interstitialAd.OnAdLoaded += adInfo =>
         {
-            // Raised when an impression is recorded for an ad.
+            isInterstitialAdLoading = false;
+            Debug.Log("LevelPlay interstitial loaded: " + adInfo);
         };
-        interstitialAd.OnAdClicked += () =>
+
+        interstitialAd.OnAdLoadFailed += error =>
         {
-            // Raised when a click is recorded for an ad.
+            isInterstitialAdLoading = false;
+            Debug.LogWarning("LevelPlay interstitial failed to load: " + error);
         };
-        interstitialAd.OnAdFullScreenContentOpened += () =>
+
+        interstitialAd.OnAdClicked += adInfo =>
         {
-            // Raised when the ad opened full screen content.
+            Debug.Log("LevelPlay interstitial clicked: " + adInfo);
         };
-        interstitialAd.OnAdFullScreenContentClosed += () =>
+
+        interstitialAd.OnAdDisplayed += adInfo =>
+        {
+            Debug.Log("LevelPlay interstitial displayed: " + adInfo);
+        };
+
+        interstitialAd.OnAdClosed += adInfo =>
         {
             lastInterstitialTime = DateTime.Now;
-            // Raised when the ad closed full screen content.
+            Action action = pendingInterstitialAction;
+            pendingInterstitialAction = null;
+            action?.Invoke();
+            Invoke(nameof(LoadInterstitial), 2f);
         };
-        interstitialAd.OnAdFullScreenContentFailed += (AdError error) =>
+
+        interstitialAd.OnAdDisplayFailed += (adInfo, error) =>
         {
-            // Raised when the ad failed to open full screen content.
+            Action action = pendingInterstitialAction;
+            pendingInterstitialAction = null;
+            action?.Invoke();
+            Debug.LogWarning("LevelPlay interstitial failed to display: " + error);
+            Invoke(nameof(LoadInterstitial), 2f);
         };
     }
 
@@ -516,23 +621,32 @@ public class GameStartupManager : MonoBehaviour
         if (PlayerPrefs.GetInt("RemoveAds", 0) == 1)
         {
             Debug.Log("Ads are removed, skipping banner load.");
-                action?.Invoke();
+            action?.Invoke();
 
             return;
         }
-        Debug.Log("Attempting to show Interstitial Ad...");
-        if (interstitial != null && interstitial.CanShowAd())
+
+        if (!CanLoadAds())
         {
-            Debug.Log("Showing Interstitial Ad...");
-            interstitial.Show();
+            action?.Invoke();
+            return;
+        }
 
-            interstitial.OnAdFullScreenContentClosed += () =>
-            {
-                interstitial = null;
-                Invoke(nameof(LoadInterstitial), 2f);
+        if (!HasAdUnit(configData.AdSetting.Interstitial, "interstitial"))
+        {
+            action?.Invoke();
+            return;
+        }
 
-                action?.Invoke();
-            };
+        if (interstitial == null)
+            LoadInterstitial();
+
+        Debug.Log("Attempting to show LevelPlay interstitial ad...");
+        if (interstitial != null && interstitial.IsAdReady())
+        {
+            Debug.Log("Showing LevelPlay interstitial ad...");
+            pendingInterstitialAction = action;
+            interstitial.ShowAd();
         }
         else
         {
@@ -547,55 +661,86 @@ public class GameStartupManager : MonoBehaviour
     bool isRewardedAdloading = false;
     void LoadRewarded()
     {
-        if (!HasInternet() && rewarded != null && !adsReady) return;
-        Debug.Log("Loading Rewarded Ad...");
-        if (isRewardedAdloading)
+        if (!CanLoadAds() || !HasAdUnit(configData.AdSetting.Rewarded, "rewarded"))
             return;
-        isRewardedAdloading = true;
 
-        RewardedAd.Load(configData.AdSetting.Rewarded,
-        new AdRequest(),
-        (ad, error) =>
+        if (rewarded == null)
         {
-            Debug.Log("Rewarded Ad Load Callback: " + (error == null ? "Success" : "Failed - " + error.GetMessage()));
-            if (error == null)
-            {
-                Rewaredhandler(ad);
-                rewarded = ad;
-            }
-            else
-                isRewardedAdloading = false;
-        });
+            rewarded = new LevelPlayRewardedAd(configData.AdSetting.Rewarded);
+            Rewaredhandler(rewarded);
+        }
+
+        if (isRewardedAdloading || rewarded.IsAdReady())
+            return;
+
+        Debug.Log("Loading LevelPlay rewarded ad...");
+        isRewardedAdloading = true;
+        rewarded.LoadAd();
     }
 
-    void Rewaredhandler(RewardedAd _rewarded)
+    void Rewaredhandler(LevelPlayRewardedAd rewardedAd)
     {
-        _rewarded.OnAdPaid += (AdValue adValue) =>
- {
-     // Raised when the ad is estimated to have earned money.
- };
-        _rewarded.OnAdImpressionRecorded += () =>
+        rewardedAd.OnAdLoaded += adInfo =>
         {
-            // Raised when an impression is recorded for an ad.
+            isRewardedAdloading = false;
+            Debug.Log("LevelPlay rewarded loaded: " + adInfo);
         };
-        _rewarded.OnAdClicked += () =>
+
+        rewardedAd.OnAdLoadFailed += error =>
         {
-            // Raised when a click is recorded for an ad.
+            isRewardedAdloading = false;
+            Debug.LogWarning("LevelPlay rewarded failed to load: " + error);
         };
-        _rewarded.OnAdFullScreenContentOpened += () =>
+
+        rewardedAd.OnAdDisplayed += adInfo =>
         {
-            // Raised when the ad opened full screen content.
+            rewardedEarned = false;
+            Debug.Log("LevelPlay rewarded displayed: " + adInfo);
         };
-        _rewarded.OnAdFullScreenContentClosed += () =>
+
+        rewardedAd.OnAdRewarded += (adInfo, reward) =>
+        {
+            if (rewardedEarned)
+                return;
+
+            rewardedEarned = true;
+            Debug.Log("LevelPlay rewarded earned: " + reward);
+            StartCoroutine(CallToRewardAction());
+        };
+
+        rewardedAd.OnAdClosed += adInfo =>
         {
             isRewardedAdloading = false;
             lastInterstitialTime = DateTime.Now;
-            // Raised when the ad closed full screen content.
+
+            if (!rewardedEarned)
+            {
+                OnSuccessReward = null;
+                LoadingManager.OnLoadingScreenToggle?.Invoke(false);
+            }
+
+            rewardedEarned = false;
+            Invoke(nameof(LoadRewarded), 2f);
         };
-        _rewarded.OnAdFullScreenContentFailed += (AdError error) =>
+
+        rewardedAd.OnAdDisplayFailed += (adInfo, error) =>
         {
             isRewardedAdloading = false;
-            // Raised when the ad failed to open full screen content.
+            rewardedEarned = false;
+            OnSuccessReward = null;
+            LoadingManager.OnLoadingScreenToggle?.Invoke(false);
+            Debug.LogWarning("LevelPlay rewarded failed to display: " + error);
+            Invoke(nameof(LoadRewarded), 2f);
+        };
+
+        rewardedAd.OnAdClicked += adInfo =>
+        {
+            Debug.Log("LevelPlay rewarded clicked: " + adInfo);
+        };
+
+        rewardedAd.OnAdInfoChanged += adInfo =>
+        {
+            Debug.Log("LevelPlay rewarded info changed: " + adInfo);
         };
     }
 
@@ -612,18 +757,20 @@ public class GameStartupManager : MonoBehaviour
         LoadingManager.OnLoadingScreenToggle?.Invoke(true);
 
         OnSuccessReward = reward;
-        if (rewarded != null && rewarded.CanShowAd())
-        {
-            Debug.Log("Showing Rewarded Ad...");
-            rewarded.Show(r =>
-            {
-                StartCoroutine(CallToRewardAction());
-            });
+        rewardedEarned = false;
 
+        if (rewarded == null)
+            LoadRewarded();
+
+        if (rewarded != null && rewarded.IsAdReady())
+        {
+            Debug.Log("Showing LevelPlay rewarded ad...");
+            rewarded.ShowAd();
         }
         else
         {
             LoadingManager.OnLoadingScreenToggle?.Invoke(false);
+            OnSuccessReward = null;
             LoadRewarded();
 
             Debug.LogWarning("Rewarded Ad is not ready yet.");
@@ -638,21 +785,7 @@ public class GameStartupManager : MonoBehaviour
 
     void LoadAppOpen()
     {
-        if (PlayerPrefs.GetInt("RemoveAds", 0) == 1)
-        {
-            Debug.Log("Ads are removed, skipping banner load.");
-            return;
-        }
-        if (!HasInternet() && appOpen != null && !adsReady) return;
-        Debug.Log("Loading App Open Ad...");
-
-        AppOpenAd.Load(configData.AdSetting.AppOpen,
-        new AdRequest(),
-        (ad, error) =>
-        {
-            if (error == null)
-                appOpen = ad;
-        });
+        LoadInterstitial();
     }
 
     public void ShowAppOpen()
@@ -662,11 +795,8 @@ public class GameStartupManager : MonoBehaviour
             Debug.Log("Ads are removed, skipping banner load.");
             return;
         }
-        if (appOpen != null)
-        {
-            appOpen.Show();
-            LoadAppOpen();
-        }
+
+        ShowAdIfAvailable();
     }
 
     void OnApplicationPause(bool pause)
@@ -681,18 +811,13 @@ public class GameStartupManager : MonoBehaviour
 
     public void ShowAdIfAvailable()
     {
-        if (appOpen != null && CanShowAppOpenAd())
+        if (CanShowAppOpenAd())
         {
-            appOpen.Show();
-            appOpen.OnAdFullScreenContentClosed += () =>
-            {
-                appOpen = null;
-                Invoke(nameof(LoadAppOpen), 2f);
-            };
+            ShowInterstitial();
         }
         else
         {
-            Invoke(nameof(LoadAppOpen), 2f);
+            Invoke(nameof(LoadInterstitial), 2f);
         }
     }
 
@@ -806,15 +931,16 @@ public class GameStartupManager : MonoBehaviour
         {
             Debug.Log("Ads are removed, invoking banner hide.");
             HideBanner();
-            Debug.Log("Ads are removed, invoking interstitial and app open hide.");
+            Debug.Log("Ads are removed, destroying loaded ads.");
 
-            if (interstitial != null)
-                interstitial.Destroy();
-
-            if (appOpen != null)
-                appOpen.Destroy();
+            banner?.DestroyAd();
+            interstitial?.DestroyAd();
+            rewarded?.DestroyAd();
+            banner = null;
             interstitial = null;
-            appOpen = null;
+            rewarded = null;
+            pendingInterstitialAction = null;
+            OnSuccessReward = null;
         }
     }
 

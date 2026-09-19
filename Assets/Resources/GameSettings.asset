@@ -19,14 +19,6 @@ MonoBehaviour:
   _adsSettings:
     iosUnityAppId: 
     androidUnityAppId: 
-    iosAdmobSetting:
-      enable: 0
-      interstitialId: 
-      admobRewardedId: 
-    androidAdmobSetting:
-      enable: 0
-      interstitialId: 
-      admobRewardedId: 
     minAndMaxGameOversBetweenInterstitialAds: {x: 0, y: 0}
     minAndMaxGameOversBetweenVideoAds: {x: 0, y: 0}
     videoAdsFrequency: 0

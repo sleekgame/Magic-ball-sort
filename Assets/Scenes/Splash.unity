@@ -1194,7 +1194,6 @@ Canvas:
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 1
-  m_UseReflectionProbes: 0
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
@@ -1409,7 +1408,6 @@ Canvas:
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 1
-  m_UseReflectionProbes: 0
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
@@ -1486,10 +1484,11 @@ MonoBehaviour:
   configData:
     AdSetting:
       LevelCound_On_Ads_Start: 5
-      AppOpen: ca-app-pub-1570859923670870/9431404201
-      Banner: ca-app-pub-1570859923670870/8980973255
-      Interstitial: ca-app-pub-1570859923670870/4666308472
-      Rewarded: ca-app-pub-1570859923670870/6553600638
+      AppKey: 257c218bd
+      AppOpen: jida8ckjpcqptnc5
+      Banner: vyikcjifqwm5v959
+      Interstitial: jida8ckjpcqptnc5
+      Rewarded: 63u7y69jygvcdi28
       Native: 
   appOpenDelaySeconds: 30
   TestMode: 0
