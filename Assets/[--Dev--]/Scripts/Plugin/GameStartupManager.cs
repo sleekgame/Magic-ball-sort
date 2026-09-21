@@ -84,8 +84,8 @@ public class GameStartupManager : MonoBehaviour
 
     void OnDestroy()
     {
-        LevelPlay.OnInitSuccess -= HandleLevelPlayInitSuccess;
-        LevelPlay.OnInitFailed -= HandleLevelPlayInitFailed;
+        LevelPlay.OnInitSuccess -= SdkInitializationCompletedEvent;
+        LevelPlay.OnInitFailed -= SdkInitializationFailedEvent;
         banner?.DestroyAd();
         interstitial?.DestroyAd();
         rewarded?.DestroyAd();
@@ -136,11 +136,11 @@ public class GameStartupManager : MonoBehaviour
     void Start()
     {
         StartCoroutine(StartGame());
-       #if UNITY_ANDROID && !UNITY_EDITOR
+#if UNITY_ANDROID && !UNITY_EDITOR
         CheckPrivateDNS();
 #endif
     }
-     private void CheckPrivateDNS()
+    private void CheckPrivateDNS()
     {
         try
         {
@@ -290,11 +290,7 @@ public class GameStartupManager : MonoBehaviour
         }
 
         UpdateProgress(55);
-        if (HasInternet())
-        {
-            PrepareAdQueue();
-            StartCoroutine(ProcessAdQueue());
-        }
+
 
         yield return StartCoroutine(LoadNextScene());
     }
@@ -367,11 +363,10 @@ public class GameStartupManager : MonoBehaviour
         adsReady = false;
         adsInitFailed = false;
 
-        LevelPlay.OnInitSuccess -= HandleLevelPlayInitSuccess;
-        LevelPlay.OnInitFailed -= HandleLevelPlayInitFailed;
-        LevelPlay.OnInitSuccess += HandleLevelPlayInitSuccess;
-        LevelPlay.OnInitFailed += HandleLevelPlayInitFailed;
-        LevelPlay.SetPauseGame(true);
+        LevelPlay.OnInitSuccess += SdkInitializationCompletedEvent;
+        LevelPlay.OnInitFailed += SdkInitializationFailedEvent;
+
+        LevelPlay.ValidateIntegration();
         LevelPlay.Init(appKey);
 
         float initStartTime = Time.realtimeSinceStartup;
@@ -385,19 +380,44 @@ public class GameStartupManager : MonoBehaviour
 #endif
     }
 
-    void HandleLevelPlayInitSuccess(LevelPlayConfiguration configuration)
+    void SdkInitializationCompletedEvent(LevelPlayConfiguration config)
     {
+        Debug.Log($"[LevelPlaySample] Received SdkInitializationCompletedEvent with Config: {config}");
         adsReady = true;
         adsInitFailed = false;
-        Debug.Log("LevelPlay initialized successfully: " + configuration);
+        if (HasInternet())
+        {
+            PrepareAdQueue();
+            StartCoroutine(ProcessAdQueue());
+        }
     }
 
-    void HandleLevelPlayInitFailed(LevelPlayInitError error)
+    void SdkInitializationFailedEvent(LevelPlayInitError error)
     {
         adsReady = false;
         adsInitFailed = true;
-        Debug.LogError("LevelPlay initialization failed: " + error);
+        Debug.Log($"[LevelPlaySample] Received SdkInitializationFailedEvent with Error: {error}");
     }
+
+    // void HandleLevelPlayInitSuccess(LevelPlayConfiguration configuration)
+    // {
+    //     adsReady = true;
+    //     adsInitFailed = false;
+
+    //     if (HasInternet())
+    //     {
+    //         PrepareAdQueue();
+    //         StartCoroutine(ProcessAdQueue());
+    //     }
+    //     Debug.Log("LevelPlay initialized successfully: " + configuration);
+    // }
+
+    // void HandleLevelPlayInitFailed(LevelPlayInitError error)
+    // {
+    //     adsReady = false;
+    //     adsInitFailed = true;
+    //     Debug.LogError("LevelPlay initialization failed: " + error);
+    // }
 
     string GetLevelPlayAppKey()
     {
@@ -448,18 +468,34 @@ public class GameStartupManager : MonoBehaviour
         banner?.DestroyAd();
         banner = null;
 
-        LevelPlayBannerAd.Config bannerConfig = new LevelPlayBannerAd.Config.Builder()
-            .SetSize(LevelPlayAdSize.BANNER)
-            .SetPosition(LevelPlayBannerPosition.BottomCenter)
-            .SetDisplayOnLoad(false)
-            .SetRespectSafeArea(true)
-            .Build();
 
-        banner = new LevelPlayBannerAd(configData.AdSetting.Banner, bannerConfig);
-        BannerHandle(banner);
         IsBannerON = ShouldShowBannerInCurrentScene();
 
         Debug.Log("Loading LevelPlay banner ad...");
+
+        // Create Banner object
+
+        var configBuilder = new LevelPlayBannerAd.Config.Builder();
+        configBuilder.SetSize(LevelPlayAdSize.BANNER);
+        configBuilder.SetPosition(LevelPlayBannerPosition.BottomCenter);
+        configBuilder.SetRespectSafeArea(false);
+        banner = new LevelPlayBannerAd(configData.AdSetting.Banner, configBuilder.Build());
+
+        // LevelPlayBannerPosition bannerAd = LevelPlayBannerPosition.BottomCenter;
+        // banner = new LevelPlayBannerAd(configData.AdSetting.Banner);
+
+
+        // Register to Banner events
+        banner.OnAdLoaded += BannerOnAdLoadedEvent;
+        banner.OnAdLoadFailed += BannerOnAdLoadFailedEvent;
+        banner.OnAdDisplayed += BannerOnAdDisplayedEvent;
+        banner.OnAdDisplayFailed += BannerOnAdDisplayFailedEvent;
+        banner.OnAdClicked += BannerOnAdClickedEvent;
+        banner.OnAdCollapsed += BannerOnAdCollapsedEvent;
+        banner.OnAdLeftApplication += BannerOnAdLeftApplicationEvent;
+        banner.OnAdExpanded += BannerOnAdExpandedEvent;
+        banner.OnAdImpressionDataReady += BannerOnAdImpressionDataReadyEvent;
+
         banner.LoadAd();
     }
 
@@ -497,50 +533,50 @@ public class GameStartupManager : MonoBehaviour
 
     void BannerHandle(LevelPlayBannerAd bannerAd)
     {
-        bannerAd.OnAdLoaded += adInfo =>
-        {
-            Debug.Log("LevelPlay banner loaded: " + adInfo);
+        // bannerAd.OnAdLoaded += adInfo =>
+        // {
+        //     Debug.Log("LevelPlay banner loaded: " + adInfo);
 
-            if (ShouldShowBannerInCurrentScene() && IsBannerON)
-            {
-                bannerAd.ShowAd();
-                OnBannerUiShow?.Invoke();
-            }
-            else
-            {
-                bannerAd.HideAd();
-            }
-        };
+        //     if (ShouldShowBannerInCurrentScene() && IsBannerON)
+        //     {
+        //         bannerAd.ShowAd();
+        //         OnBannerUiShow?.Invoke();
+        //     }
+        //     else
+        //     {
+        //         bannerAd.HideAd();
+        //     }
+        // };
 
-        bannerAd.OnAdLoadFailed += error =>
-        {
-            IsBannerON = false;
-            OnBannerUiHide?.Invoke();
-            Debug.LogWarning("LevelPlay banner failed to load: " + error);
-        };
+        // bannerAd.OnAdLoadFailed += error =>
+        // {
+        //     IsBannerON = false;
+        //     OnBannerUiHide?.Invoke();
+        //     Debug.LogWarning("LevelPlay banner failed to load: " + error);
+        // };
 
-        bannerAd.OnAdDisplayed += adInfo =>
-        {
-            Debug.Log("LevelPlay banner displayed: " + adInfo);
-        };
+        // bannerAd.OnAdDisplayed += adInfo =>
+        // {
+        //     Debug.Log("LevelPlay banner displayed: " + adInfo);
+        // };
 
-        bannerAd.OnAdDisplayFailed += (adInfo, error) =>
-        {
-            IsBannerON = false;
-            OnBannerUiHide?.Invoke();
-            Debug.LogWarning("LevelPlay banner failed to display: " + error);
-        };
+        // bannerAd.OnAdDisplayFailed += (adInfo, error) =>
+        // {
+        //     IsBannerON = false;
+        //     OnBannerUiHide?.Invoke();
+        //     Debug.LogWarning("LevelPlay banner failed to display: " + error);
+        // };
 
-        bannerAd.OnAdClicked += adInfo =>
-        {
-            Debug.Log("LevelPlay banner clicked: " + adInfo);
-        };
+        // bannerAd.OnAdClicked += adInfo =>
+        // {
+        //     Debug.Log("LevelPlay banner clicked: " + adInfo);
+        // };
 
-        bannerAd.OnAdCollapsed += adInfo =>
-        {
-            IsBannerON = false;
-            OnBannerUiHide?.Invoke();
-        };
+        // bannerAd.OnAdCollapsed += adInfo =>
+        // {
+        //     IsBannerON = false;
+        //     OnBannerUiHide?.Invoke();
+        // };
     }
 
     #endregion
@@ -558,62 +594,76 @@ public class GameStartupManager : MonoBehaviour
         if (!CanLoadAds() || !HasAdUnit(configData.AdSetting.Interstitial, "interstitial"))
             return;
 
-        if (interstitial == null)
+        if (interstitial != null)
         {
-            interstitial = new LevelPlayInterstitialAd(configData.AdSetting.Interstitial);
-            InterstialeHandle(interstitial);
+            interstitial.DestroyAd();
+            interstitial = null;
         }
 
-        if (isInterstitialAdLoading || interstitial.IsAdReady())
+        if (isInterstitialAdLoading)
             return;
 
         isInterstitialAdLoading = true;
         Debug.Log("Loading LevelPlay interstitial ad...");
+
+        // Create Interstitial object
+        interstitial = new LevelPlayInterstitialAd(configData.AdSetting.Interstitial);
+
+        // Register to Interstitial events
+        interstitial.OnAdLoaded += InterstitialOnAdLoadedEvent;
+        interstitial.OnAdLoadFailed += InterstitialOnAdLoadFailedEvent;
+        interstitial.OnAdDisplayed += InterstitialOnAdDisplayedEvent;
+        interstitial.OnAdDisplayFailed += InterstitialOnAdDisplayFailedEvent;
+        interstitial.OnAdClicked += InterstitialOnAdClickedEvent;
+        interstitial.OnAdClosed += InterstitialOnAdClosedEvent;
+        interstitial.OnAdInfoChanged += InterstitialOnAdInfoChangedEvent;
+        interstitial.OnAdImpressionDataReady += InterstitialOnAdImpressionDataReadyEvent;
+
         interstitial.LoadAd();
     }
 
 
     void InterstialeHandle(LevelPlayInterstitialAd interstitialAd)
     {
-        interstitialAd.OnAdLoaded += adInfo =>
-        {
-            isInterstitialAdLoading = false;
-            Debug.Log("LevelPlay interstitial loaded: " + adInfo);
-        };
+        // interstitialAd.OnAdLoaded += adInfo =>
+        // {
+        //     // isInterstitialAdLoading = false;
+        //     Debug.Log("LevelPlay interstitial loaded: " + adInfo);
+        // };
 
-        interstitialAd.OnAdLoadFailed += error =>
-        {
-            isInterstitialAdLoading = false;
-            Debug.LogWarning("LevelPlay interstitial failed to load: " + error);
-        };
+        // interstitialAd.OnAdLoadFailed += error =>
+        // {
+        //     isInterstitialAdLoading = false;
+        //     Debug.LogWarning("LevelPlay interstitial failed to load: " + error);
+        // };
 
-        interstitialAd.OnAdClicked += adInfo =>
-        {
-            Debug.Log("LevelPlay interstitial clicked: " + adInfo);
-        };
+        // interstitialAd.OnAdClicked += adInfo =>
+        // {
+        //     Debug.Log("LevelPlay interstitial clicked: " + adInfo);
+        // };
 
-        interstitialAd.OnAdDisplayed += adInfo =>
-        {
-            Debug.Log("LevelPlay interstitial displayed: " + adInfo);
-        };
+        // interstitialAd.OnAdDisplayed += adInfo =>
+        // {
+        //     Debug.Log("LevelPlay interstitial displayed: " + adInfo);
+        // };
 
-        interstitialAd.OnAdClosed += adInfo =>
-        {
-            lastInterstitialTime = DateTime.Now;
-            Action action = pendingInterstitialAction;
-            pendingInterstitialAction = null;
-            action?.Invoke();
-            Invoke(nameof(LoadInterstitial), 2f);
-        };
+        // interstitialAd.OnAdClosed += adInfo =>
+        // {
+        //     lastInterstitialTime = DateTime.Now;
+        //     Action action = pendingInterstitialAction;
+        //     pendingInterstitialAction = null;
+        //     action?.Invoke();
+        //     Invoke(nameof(LoadInterstitial), 2f);
+        // };
 
-        interstitialAd.OnAdDisplayFailed += (adInfo, error) =>
-        {
-            Action action = pendingInterstitialAction;
-            pendingInterstitialAction = null;
-            action?.Invoke();
-            Debug.LogWarning("LevelPlay interstitial failed to display: " + error);
-            Invoke(nameof(LoadInterstitial), 2f);
-        };
+        // interstitialAd.OnAdDisplayFailed += (adInfo, error) =>
+        // {
+        //     Action action = pendingInterstitialAction;
+        //     pendingInterstitialAction = null;
+        //     action?.Invoke();
+        //     Debug.LogWarning("LevelPlay interstitial failed to display: " + error);
+        //     Invoke(nameof(LoadInterstitial), 2f);
+        // };
     }
 
     public void ShowInterstitial(Action action = null)
@@ -664,74 +714,89 @@ public class GameStartupManager : MonoBehaviour
         if (!CanLoadAds() || !HasAdUnit(configData.AdSetting.Rewarded, "rewarded"))
             return;
 
-        if (rewarded == null)
+        if (rewarded != null)
         {
-            rewarded = new LevelPlayRewardedAd(configData.AdSetting.Rewarded);
-            Rewaredhandler(rewarded);
+            rewarded.DestroyAd();
+            rewarded = null;
         }
 
-        if (isRewardedAdloading || rewarded.IsAdReady())
+        if (isRewardedAdloading)
             return;
 
         Debug.Log("Loading LevelPlay rewarded ad...");
         isRewardedAdloading = true;
+        // rewarded.LoadAd();
+
+        rewarded = new LevelPlayRewardedAd(configData.AdSetting.Rewarded);
+
+        // Register to Rewarded Video events
+        rewarded.OnAdLoaded += RewardedVideoOnLoadedEvent;
+        rewarded.OnAdLoadFailed += RewardedVideoOnAdLoadFailedEvent;
+        rewarded.OnAdDisplayed += RewardedVideoOnAdDisplayedEvent;
+        rewarded.OnAdDisplayFailed += RewardedVideoOnAdDisplayedFailedEvent;
+        rewarded.OnAdRewarded += RewardedVideoOnAdRewardedEvent;
+        rewarded.OnAdClicked += RewardedVideoOnAdClickedEvent;
+        rewarded.OnAdClosed += RewardedVideoOnAdClosedEvent;
+        rewarded.OnAdInfoChanged += RewardedVideoOnAdInfoChangedEvent;
+        rewarded.OnAdImpressionDataReady += RewardedVideoOnAdImpressionDataReadyEvent;
+
         rewarded.LoadAd();
     }
 
     void Rewaredhandler(LevelPlayRewardedAd rewardedAd)
     {
-        rewardedAd.OnAdLoaded += adInfo =>
-        {
-            isRewardedAdloading = false;
-            Debug.Log("LevelPlay rewarded loaded: " + adInfo);
-        };
+        // rewardedAd.OnAdLoaded += adInfo =>
+        // {
+        //     isRewardedAdloading = false;
+        //     Debug.Log("LevelPlay rewarded loaded: " + adInfo);
+        // };
 
-        rewardedAd.OnAdLoadFailed += error =>
-        {
-            isRewardedAdloading = false;
-            Debug.LogWarning("LevelPlay rewarded failed to load: " + error);
-        };
+        // rewardedAd.OnAdLoadFailed += error =>
+        // {
+        //     isRewardedAdloading = false;
+        //     Debug.LogWarning("LevelPlay rewarded failed to load: " + error);
+        // };
 
-        rewardedAd.OnAdDisplayed += adInfo =>
-        {
-            rewardedEarned = false;
-            Debug.Log("LevelPlay rewarded displayed: " + adInfo);
-        };
+        // rewardedAd.OnAdDisplayed += adInfo =>
+        // {
+        //     rewardedEarned = false;
+        //     Debug.Log("LevelPlay rewarded displayed: " + adInfo);
+        // };
 
-        rewardedAd.OnAdRewarded += (adInfo, reward) =>
-        {
-            if (rewardedEarned)
-                return;
+        // rewardedAd.OnAdRewarded += (adInfo, reward) =>
+        // {
+        //     if (rewardedEarned)
+        //         return;
 
-            rewardedEarned = true;
-            Debug.Log("LevelPlay rewarded earned: " + reward);
-            StartCoroutine(CallToRewardAction());
-        };
+        //     rewardedEarned = true;
+        //     Debug.Log("LevelPlay rewarded earned: " + reward);
+        //     StartCoroutine(CallToRewardAction());
+        // };
 
-        rewardedAd.OnAdClosed += adInfo =>
-        {
-            isRewardedAdloading = false;
-            lastInterstitialTime = DateTime.Now;
+        // rewardedAd.OnAdClosed += adInfo =>
+        // {
+        //     isRewardedAdloading = false;
+        //     lastInterstitialTime = DateTime.Now;
 
-            if (!rewardedEarned)
-            {
-                OnSuccessReward = null;
-                LoadingManager.OnLoadingScreenToggle?.Invoke(false);
-            }
+        //     if (!rewardedEarned)
+        //     {
+        //         OnSuccessReward = null;
+        //         LoadingManager.OnLoadingScreenToggle?.Invoke(false);
+        //     }
 
-            rewardedEarned = false;
-            Invoke(nameof(LoadRewarded), 2f);
-        };
+        //     rewardedEarned = false;
+        //     Invoke(nameof(LoadRewarded), 2f);
+        // };
 
-        rewardedAd.OnAdDisplayFailed += (adInfo, error) =>
-        {
-            isRewardedAdloading = false;
-            rewardedEarned = false;
-            OnSuccessReward = null;
-            LoadingManager.OnLoadingScreenToggle?.Invoke(false);
-            Debug.LogWarning("LevelPlay rewarded failed to display: " + error);
-            Invoke(nameof(LoadRewarded), 2f);
-        };
+        // rewardedAd.OnAdDisplayFailed += (adInfo, error) =>
+        // {
+        //     isRewardedAdloading = false;
+        //     rewardedEarned = false;
+        //     OnSuccessReward = null;
+        //     LoadingManager.OnLoadingScreenToggle?.Invoke(false);
+        //     Debug.LogWarning("LevelPlay rewarded failed to display: " + error);
+        //     Invoke(nameof(LoadRewarded), 2f);
+        // };
 
         rewardedAd.OnAdClicked += adInfo =>
         {
@@ -944,6 +1009,199 @@ public class GameStartupManager : MonoBehaviour
         }
     }
 
+    #endregion
+
+    #region ad callbacks
+    // Banner event handlers
+    void BannerOnAdLoadedEvent(LevelPlayAdInfo adInfo)
+    {
+        Debug.Log("LevelPlay banner loaded: " + adInfo);
+
+        if (ShouldShowBannerInCurrentScene() && IsBannerON)
+        {
+            banner.ShowAd();
+            OnBannerUiShow?.Invoke();
+        }
+        else
+        {
+            banner?.HideAd();
+        }
+        Debug.Log($"[LevelPlaySample] Received BannerOnAdLoadedEvent With AdInfo: {adInfo}");
+    }
+
+    void BannerOnAdLoadFailedEvent(LevelPlayAdError error)
+    {
+        IsBannerON = false;
+        OnBannerUiHide?.Invoke();
+        Debug.LogWarning($"[LevelPlaySample] Received BannerOnAdLoadFailedEvent With Error: {error}");
+    }
+
+    void BannerOnAdClickedEvent(LevelPlayAdInfo adInfo)
+    {
+        Debug.Log($"[LevelPlaySample] Received BannerOnAdClickedEvent With AdInfo: {adInfo}");
+    }
+
+    void BannerOnAdDisplayedEvent(LevelPlayAdInfo adInfo)
+    {
+        Debug.Log($"[LevelPlaySample] Received BannerOnAdDisplayedEvent With AdInfo: {adInfo}");
+    }
+
+    void BannerOnAdDisplayFailedEvent(LevelPlayAdInfo adInfo, LevelPlayAdError error)
+    {
+
+        IsBannerON = false;
+        OnBannerUiHide?.Invoke();
+        Debug.LogWarning($"[LevelPlaySample] Received BannerOnAdDisplayFailedEvent With AdInfo: {adInfo} and Error: {error}");
+    }
+
+    void BannerOnAdCollapsedEvent(LevelPlayAdInfo adInfo)
+    {
+        IsBannerON = false;
+        OnBannerUiHide?.Invoke();
+        Debug.Log($"[LevelPlaySample] Received BannerOnAdCollapsedEvent With AdInfo: {adInfo}");
+    }
+
+    void BannerOnAdLeftApplicationEvent(LevelPlayAdInfo adInfo)
+    {
+        Debug.Log($"[LevelPlaySample] Received BannerOnAdLeftApplicationEvent With AdInfo: {adInfo}");
+    }
+
+    void BannerOnAdExpandedEvent(LevelPlayAdInfo adInfo)
+    {
+        Debug.Log($"[LevelPlaySample] Received BannerOnAdExpandedEvent With AdInfo: {adInfo}");
+    }
+    void BannerOnAdImpressionDataReadyEvent(LevelPlayImpressionData impressionData)
+    {
+        Debug.Log($"[LevelPlaySample] Received BannerOnAdImpressionDataReadyEvent With ImpressionData: {impressionData}");
+    }
+    // end of banner event handlers
+
+    // Rewarded event handlers
+
+    void RewardedVideoOnLoadedEvent(LevelPlayAdInfo adInfo)
+    {
+        isRewardedAdloading = false;
+        Debug.Log($"[LevelPlaySample] Received RewardedVideoOnLoadedEvent With AdInfo: {adInfo}");
+    }
+    void RewardedVideoOnAdLoadFailedEvent(LevelPlayAdError error)
+    {
+        isRewardedAdloading = false;
+        Debug.LogWarning($"[LevelPlaySample] Received RewardedVideoOnAdLoadFailedEvent With Error: {error}");
+    }
+
+    void RewardedVideoOnAdDisplayedEvent(LevelPlayAdInfo adInfo)
+    {
+        rewardedEarned = false;
+
+        Debug.Log($"[LevelPlaySample] Received RewardedVideoOnAdDisplayedEvent With AdInfo: {adInfo}");
+    }
+
+    void RewardedVideoOnAdDisplayedFailedEvent(LevelPlayAdInfo adInfo, LevelPlayAdError error)
+    {
+        isRewardedAdloading = false;
+        rewardedEarned = false;
+        OnSuccessReward = null;
+        LoadingManager.OnLoadingScreenToggle?.Invoke(false);
+        Debug.LogWarning("LevelPlay rewarded failed to display: " + error);
+        Invoke(nameof(LoadRewarded), 2f);
+        Debug.Log($"[LevelPlaySample] Received RewardedVideoOnAdDisplayedFailedEvent With AdInfo: {adInfo} and Error: {error}");
+    }
+
+    void RewardedVideoOnAdRewardedEvent(LevelPlayAdInfo adInfo, LevelPlayReward reward)
+    {
+        if (rewardedEarned)
+            return;
+
+        rewardedEarned = true;
+        Debug.Log("LevelPlay rewarded earned: " + reward);
+        StartCoroutine(CallToRewardAction());
+        Debug.Log($"[LevelPlaySample] Received RewardedVideoOnAdRewardedEvent With AdInfo: {adInfo} and Reward: {reward}");
+    }
+
+    void RewardedVideoOnAdClickedEvent(LevelPlayAdInfo adInfo)
+    {
+        Debug.Log($"[LevelPlaySample] Received RewardedVideoOnAdClickedEvent With AdInfo: {adInfo}");
+    }
+
+    void RewardedVideoOnAdClosedEvent(LevelPlayAdInfo adInfo)
+    {
+        isRewardedAdloading = false;
+        lastInterstitialTime = DateTime.Now;
+
+        if (!rewardedEarned)
+        {
+            OnSuccessReward = null;
+            LoadingManager.OnLoadingScreenToggle?.Invoke(false);
+        }
+
+        rewardedEarned = false;
+        Invoke(nameof(LoadRewarded), 2f);
+        Debug.Log($"[LevelPlaySample] Received RewardedVideoOnAdClosedEvent With AdInfo: {adInfo}");
+    }
+
+    void RewardedVideoOnAdInfoChangedEvent(LevelPlayAdInfo adInfo)
+    {
+        Debug.Log($"[LevelPlaySample] Received RewardedVideoOnAdInfoChangedEvent With AdInfo {adInfo}");
+    }
+    void RewardedVideoOnAdImpressionDataReadyEvent(LevelPlayImpressionData impressionData)
+    {
+        Debug.Log($"[LevelPlaySample] Received RewardedVideoOnAdImpressionDataReadyEvent With ImpressionData: {impressionData}");
+    }
+    // end of rewarded event handlers
+
+    // Interstitial event handlers
+    void InterstitialOnAdLoadedEvent(LevelPlayAdInfo adInfo)
+    {
+        isInterstitialAdLoading = false;
+        Debug.Log($"[LevelPlaySample] Received InterstitialOnAdLoadedEvent With AdInfo: {adInfo}");
+    }
+
+    void InterstitialOnAdLoadFailedEvent(LevelPlayAdError error)
+    {
+        isInterstitialAdLoading = false;
+
+        Debug.LogWarning($"[LevelPlaySample] Received InterstitialOnAdLoadFailedEvent With Error: {error}");
+    }
+
+    void InterstitialOnAdDisplayedEvent(LevelPlayAdInfo adInfo)
+    {
+        Debug.Log($"[LevelPlaySample] Received InterstitialOnAdDisplayedEvent With AdInfo: {adInfo}");
+    }
+
+    void InterstitialOnAdDisplayFailedEvent(LevelPlayAdInfo adInfo, LevelPlayAdError error)
+    {
+        Action action = pendingInterstitialAction;
+        pendingInterstitialAction = null;
+        action?.Invoke();
+        Debug.LogWarning("LevelPlay interstitial failed to display: " + error);
+        Invoke(nameof(LoadInterstitial), 2f);
+        Debug.Log($"[LevelPlaySample] Received InterstitialOnAdDisplayFailedEvent With AdInfo: {adInfo} and Error: {error}");
+    }
+
+    void InterstitialOnAdClickedEvent(LevelPlayAdInfo adInfo)
+    {
+        Debug.Log($"[LevelPlaySample] Received InterstitialOnAdClickedEvent With AdInfo: {adInfo}");
+    }
+
+    void InterstitialOnAdClosedEvent(LevelPlayAdInfo adInfo)
+    {
+        lastInterstitialTime = DateTime.Now;
+        Action action = pendingInterstitialAction;
+        pendingInterstitialAction = null;
+        action?.Invoke();
+        Invoke(nameof(LoadInterstitial), 2f);
+        Debug.Log($"[LevelPlaySample] Received InterstitialOnAdClosedEvent With AdInfo: {adInfo}");
+    }
+
+    void InterstitialOnAdInfoChangedEvent(LevelPlayAdInfo adInfo)
+    {
+        Debug.Log($"[LevelPlaySample] Received InterstitialOnAdInfoChangedEvent With AdInfo: {adInfo}");
+    }
+    void InterstitialOnAdImpressionDataReadyEvent(LevelPlayImpressionData impressionData)
+    {
+        Debug.Log($"[LevelPlaySample] Received InterstitialOnAdImpressionDataReadyEvent With ImpressionData: {impressionData}");
+    }
+    // end of interstitial event handlers
     #endregion
 }
 
