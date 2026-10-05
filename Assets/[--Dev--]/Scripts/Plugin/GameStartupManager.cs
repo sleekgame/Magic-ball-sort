@@ -14,6 +14,7 @@ using Firebase.Analytics;
 using UnityEngine.Localization.Settings;
 using UnityEngine.Localization;
 using Unity.Services.LevelPlay;
+using Facebook.Unity;
 
 [Serializable]
 public class AdSetting
@@ -102,8 +103,44 @@ public class GameStartupManager : MonoBehaviour
             Destroy(gameObject);
         }
 
+         if (!FB.IsInitialized) {
+        // Initialize the Facebook SDK
+        FB.Init(InitCallback, OnHideUnity);
+    } else {
+        // Already initialized, signal an app activation App Event
+        FB.ActivateApp();
+
+        FB.Mobile.SetAdvertiserIDCollectionEnabled (true);
+        FB.Mobile.SetAdvertiserIDCollectionEnabled (true);
+    }
+
         StartCoroutine(ChangeLanguageCR());
     }
+
+    private void InitCallback ()
+{
+    if (FB.IsInitialized) {
+        // Signal an app activation App Event
+        FB.ActivateApp();
+        FB.Mobile.SetAutoLogAppEventsEnabled(true);
+        FB.Mobile.SetAdvertiserIDCollectionEnabled (true);
+        // Continue with Facebook SDK
+        // ...
+    } else {
+        Debug.Log("Failed to Initialize the Facebook SDK");
+    }
+}
+
+private void OnHideUnity (bool isGameShown)
+{
+    if (!isGameShown) {
+        // Pause the game - we will need to hide
+        Time.timeScale = 0;
+    } else {
+        // Resume the game - we're getting focus again
+        Time.timeScale = 1;
+    }
+}
 
 
     IEnumerator ChangeLanguageCR()
