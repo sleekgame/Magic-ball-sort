@@ -131,7 +131,8 @@ public class TubelShopManager : MonoBehaviour
     public void Watch_AdToUnlock()
     {
         Debug.Log("Watch Ad To Unlock");
-        AdsManager.Instance.ShowRewarded(() => UnlockFor10Hours()); // UnlockFor10Hours()
+        AdsManager.Instance.ShowRewarded(() => UnlockFor10Hours()); //
+        //  UnlockFor10Hours();
     }
 
     void UnlockFor10Hours()
@@ -167,6 +168,7 @@ public class TubelShopManager : MonoBehaviour
         if (timerCoroutine != null)
             StopCoroutine(timerCoroutine);
 
+unlockEndTime = double.Parse(PlayerPrefs.GetString(itemID));
         timerCoroutine = StartCoroutine(TimerRoutine());
     }
 

@@ -368,7 +368,10 @@ namespace Gameplay
             {
                 int i = Random.Range(0, 20);
 
-                AdsManager.Instance.ShowInterstitial(() => UIManager.Instance.Sleek_Load_NextLevel());
+                if (i < 20)
+                {
+                    AdsManager.Instance.ShowInterstitial(() => UIManager.Instance.Sleek_Load_NextLevel());
+                }
             }
             else
             {

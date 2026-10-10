@@ -42,9 +42,10 @@ public class ThemeShopManager : MonoBehaviour
         {
             PlayerPrefs.SetInt("SaveTheme" + 0, 1);
         }
-        CheckUnlockStatus();
-
         ManageThemeShopButtons();
+        CheckUnlockStatus();
+        // Debug.LogError("Theme Shop Manager Enabled");
+
     }
 
     void ManageThemeShopButtons()
@@ -55,6 +56,8 @@ public class ThemeShopManager : MonoBehaviour
         {
             if (PlayerPrefs.GetInt("SaveTheme" + i) == 1)
             {
+
+
                 ThemeShops.LockButtons[i].SetActive(false);
                 if (StaticData.CurrantThemeIndex == i)
                 {
@@ -66,6 +69,7 @@ public class ThemeShopManager : MonoBehaviour
                     ThemeShops.UnselectedButtons[i].SetActive(true);
                     ThemeShops.USEButtons[i].SetActive(false);
                 }
+
             }
             else
             {
@@ -128,6 +132,7 @@ public class ThemeShopManager : MonoBehaviour
     {
         Debug.Log("Watch Ad To Unlock");
         AdsManager.Instance.ShowRewarded(() => UnlockFor10Hours()); // UnlockFor10Hours()
+        // UnlockFor10Hours();
     }
 
     void UnlockFor10Hours()
@@ -140,7 +145,6 @@ public class ThemeShopManager : MonoBehaviour
         StaticData.CurrantThemeIndex = 1;
         PlayerPrefs.Save();
 
-        UpdateUI(true);
         StartTimer();
         ManageThemeShopButtons();
     }
@@ -152,7 +156,6 @@ public class ThemeShopManager : MonoBehaviour
             UpdateUI(false);
             return;
         }
-
         StartTimer();
 
 
@@ -163,7 +166,10 @@ public class ThemeShopManager : MonoBehaviour
         if (timerCoroutine != null)
             StopCoroutine(timerCoroutine);
 
+        unlockEndTime = double.Parse(PlayerPrefs.GetString(itemID));
         timerCoroutine = StartCoroutine(TimerRoutine());
+        UpdateUI(true);
+
     }
 
     IEnumerator TimerRoutine()
@@ -175,6 +181,7 @@ public class ThemeShopManager : MonoBehaviour
             if (remaining <= 0)
             {
                 PlayerPrefs.DeleteKey(itemID);
+                Debug.LogError("Deleting Key: " + itemID);
                 PlayerPrefs.DeleteKey("SaveTheme" + 1);
 
                 if (StaticData.CurrantThemeIndex == 1)

@@ -13,7 +13,7 @@ public static class AppLog
     public static void I(string msg) => UnityEngine.Debug.Log(msg);
 
     public static void W(string msg) => UnityEngine.Debug.LogWarning(msg);
-    public static void E(string msg) => UnityEngine.Debug.LogError(msg);
+    public static void E(string msg) => UnityEngine.Debug.LogWarning(msg);
 }
 
 public static class NetworkUtil
