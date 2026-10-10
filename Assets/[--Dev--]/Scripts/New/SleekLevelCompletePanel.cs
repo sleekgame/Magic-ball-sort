@@ -364,11 +364,11 @@ namespace Gameplay
             StaticData.GameCoin += UIManager.GameRewardCoin;
             goldTxt.text = StaticData.GameCoin.ToString();
 
-            if (SleekLevelManager.Instance.Level.Number >= GameStartupManager.Instance.configData.AdSetting.LevelCound_On_Ads_Start)
+            if (SleekLevelManager.Instance.Level.Number >= FirebaseService.AdConfig.AdSetting.LevelCound_On_Ads_Start)
             {
                 int i = Random.Range(0, 20);
 
-                GameStartupManager.Instance.ShowInterstitial(() => UIManager.Instance.Sleek_Load_NextLevel());
+                AdsManager.Instance.ShowInterstitial(() => UIManager.Instance.Sleek_Load_NextLevel());
             }
             else
             {
@@ -383,7 +383,7 @@ namespace Gameplay
                 MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
 
             StaticData.BtnClickSoundAction?.Invoke();
-            GameStartupManager.Instance.ShowRewarded(() => StopAndClaim());
+            AdsManager.Instance.ShowRewarded(() => StopAndClaim());
         }
 
     }

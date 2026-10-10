@@ -55,7 +55,7 @@ public class DailyRewardManager : MonoBehaviour
             // If we don't auto-open, ensure panel is hidden
             if (uiPanel) uiPanel.SetActive(false);
             // 6. Show Splash Ad (Only once per day)
-            GameStartupManager.Instance.ShowSplashAd();
+            // LevelPlayManager.Instance.ShowSplashAd();
         }
     }
 
@@ -215,7 +215,7 @@ public class DailyRewardManager : MonoBehaviour
         PlayerPrefs.SetInt(STREAK_KEY, currentStreak);
 
         // 6. Show Splash Ad (Only once per day)
-        GameStartupManager.Instance.ShowSplashAd();
+        // LevelPlayManager.Instance.ShowSplashAd();
 
         // ---> 3.5 PLAY COIN ANIMATION HELPER <---
         if (coinAnimationHelper != null)

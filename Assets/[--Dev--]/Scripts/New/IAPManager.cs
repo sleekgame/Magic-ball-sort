@@ -298,13 +298,13 @@ public class IAPManager : MonoBehaviour, IStoreListener
 
     public void OnInitializeFailed(InitializationFailureReason error)
     {
-        GameStartupManager.lastInterstitialTime = DateTime.Now;
+        // LevelPlayManager.Instance.lastInterstitialTime = DateTime.Now;
         Debug.LogError("IAP Manager initialization failed: " + error.ToString());
     }
 
     public void OnInitializeFailed(InitializationFailureReason error, string message = null)
     {
-        GameStartupManager.lastInterstitialTime = DateTime.Now;
+        // GameStartupManager.lastInterstitialTime = DateTime.Now;
 
         Debug.LogError("IAP Manager initialization failed: " + error.ToString() + " - " + message);
     }
@@ -361,15 +361,16 @@ public class IAPManager : MonoBehaviour, IStoreListener
         }
 
         Debug.Log("Coins Purchased!");
-        GameStartupManager.lastInterstitialTime = DateTime.Now;
+        // GameStartupManager.lastInterstitialTime = DateTime.Now;
 
         StaticData.CoinTxtUpdateAction?.Invoke(); // Update the coin display
+
         return PurchaseProcessingResult.Complete;
     }
 
     public void OnPurchaseFailed(Product product, PurchaseFailureReason failureReason)
     {
-        GameStartupManager.lastInterstitialTime = DateTime.Now;
+        // LevelPlayManager.Instance.lastInterstitialTime = DateTime.Now;
         Debug.LogError("Purchase failed: " + product.definition.id + " - " + failureReason.ToString());
         StaticData.MassageAction?.Invoke("Purchase failed!");
     }

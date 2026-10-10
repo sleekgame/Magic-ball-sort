@@ -127,7 +127,7 @@ public class ThemeShopManager : MonoBehaviour
     public void Watch_AdToUnlock()
     {
         Debug.Log("Watch Ad To Unlock");
-        GameStartupManager.Instance.ShowRewarded(() => UnlockFor10Hours()); // UnlockFor10Hours()
+        AdsManager.Instance.ShowRewarded(() => UnlockFor10Hours()); // UnlockFor10Hours()
     }
 
     void UnlockFor10Hours()

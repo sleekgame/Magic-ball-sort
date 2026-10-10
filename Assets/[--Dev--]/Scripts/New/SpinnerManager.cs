@@ -212,7 +212,7 @@ public class SpinnerManager : MonoBehaviour
         StaticData.BtnClickSoundAction?.Invoke();
 
 
-        GameStartupManager.Instance.ShowRewarded(() => EarnedReward()); // EarnedReward()});
+        AdsManager.Instance.ShowRewarded(() => EarnedReward()); // EarnedReward()});
                                                                         // UnityAdmobFirebaseInitializer.Instance.ShowRewardedAd(EarnedReward);
 
 

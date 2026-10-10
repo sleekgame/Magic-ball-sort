@@ -20,6 +20,6 @@ public static class AdClickManager
     private static void ShowAd()
     {
         Debug.Log("Showing Ad!");
-        GameStartupManager.Instance.ShowInterstitial();
+        AdsManager.Instance.ShowInterstitial();
     }
 }

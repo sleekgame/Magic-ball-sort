@@ -70,7 +70,7 @@ public class CoinShopManager : MonoBehaviour
         { Debug.Log("Ad is on cooldown. Please wait."); return; }
         // Simulate ad watching and reward
         // UnityAdmobFirebaseInitializer.Instance.ShowRewardedAd(GetRewardCoins);
-        GameStartupManager.Instance.ShowRewarded(() => GetRewardCoins()); // GetRewardCoins()
+        AdsManager.Instance.ShowRewarded(() => GetRewardCoins()); // GetRewardCoins()
     }
 
 

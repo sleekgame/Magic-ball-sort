@@ -49,7 +49,7 @@ namespace MainMenu
             StaticData.CoinTxtUpdateAction += CointxtUpadte;
 
             Debug.Log("VVV Subscribing to Banner UI Events");
-            GameStartupManager.OnBannerUiShow += () =>
+            GameBootstrap.OnBannerUiShow += () =>
                         {
                             Debug.Log("VVV Banner UI Show Event Triggered");
                             if (bottomUIContainer != null)
@@ -62,7 +62,7 @@ namespace MainMenu
                                 Debug.Log($"VVV Adjusted bottom UI padding for banner: {bottomUIContainer.padding.bottom}px");
                             }
                         };
-            GameStartupManager.OnBannerUiHide += () =>
+            GameBootstrap.OnBannerUiHide += () =>
             {
                 Debug.Log("VVV Banner UI Hide Event Triggered");
                 // bottomUIContainer.padding.top = -70; // Adjust this value as needed based on your banner height and design
@@ -70,7 +70,7 @@ namespace MainMenu
                 bottomUIContainer.padding.top = -70;
                 LayoutRebuilder.ForceRebuildLayoutImmediate(bottomUIContainer.GetComponent<RectTransform>());
             };
-            GameObject.Find("[--StartupLoader--]").GetComponent<GameStartupManager>().LoadBanner();
+            GameObject.Find("AdsManager").GetComponent<AdsManager>().ShowBanner();
             CointxtUpadte();
         }
 
@@ -79,8 +79,8 @@ namespace MainMenu
         {
             StaticData.CoinTxtUpdateAction -= CointxtUpadte;
 
-            GameStartupManager.OnBannerUiShow = null;
-            GameStartupManager.OnBannerUiHide = null;
+            GameBootstrap.OnBannerUiShow = null;
+            GameBootstrap.OnBannerUiHide = null;
         }
 
         void Start()

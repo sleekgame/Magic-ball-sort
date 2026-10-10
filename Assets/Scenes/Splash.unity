@@ -1331,6 +1331,54 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1473312017
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1473312018}
+  - component: {fileID: 1473312019}
+  m_Layer: 0
+  m_Name: AdsManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1473312018
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1473312017}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1968933587}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1473312019
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1473312017}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00889d4cc7c9049c883d82cec25ea6e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AdsManager
+  appOpenDelaySeconds: 10
+  bannerScenes:
+  - Home
+  - Game
 --- !u!1 &1857403169
 GameObject:
   m_ObjectHideFlags: 0
@@ -1557,7 +1605,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1473312018}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1968933588
@@ -1569,24 +1618,20 @@ MonoBehaviour:
   m_GameObject: {fileID: 1968933585}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6506c67ec9e166345bc0275e554383e1, type: 3}
+  m_Script: {fileID: 11500000, guid: e3478c86e8f4e40139a238ab68db56c9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameBootstrap
   progressBar: {fileID: 1007944482}
   progressText: {fileID: 450080714}
   nextScene: Home
-  configData:
-    AdSetting:
-      LevelCound_On_Ads_Start: 5
-      AppKey: 257c218bd
-      AppOpen: jida8ckjpcqptnc5
-      Banner: vyikcjifqwm5v959
-      Interstitial: jida8ckjpcqptnc5
-      Rewarded: 63u7y69jygvcdi28
-      Native: 
-  appOpenDelaySeconds: 30
-  TestMode: 0
-  IsAnalyticsEnabled: 1
+  targetFrameRate: 60
+  testMode: 0
+  enableAnalytics: 1
+  enableCrashlytics: 1
+  fcmTopic: all
+  reminderTitle: We miss you!
+  reminderBody: Come back and play.
+  reminderHour: 18
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

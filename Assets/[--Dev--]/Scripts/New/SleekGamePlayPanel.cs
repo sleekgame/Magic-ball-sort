@@ -52,7 +52,7 @@ public class SleekGamePlayPanel : MonoBehaviour
         }
         else
         {
-            GameStartupManager.Instance.ShowRewarded(() => SleekLevelManager.Instance.SleekOnClickUndo()); //  SleekLevelManager.Instance.SleekOnClickUndo();
+            AdsManager.Instance.ShowRewarded(() => SleekLevelManager.Instance.SleekOnClickUndo()); //  SleekLevelManager.Instance.SleekOnClickUndo();
 
             // SleekLevelManager.Instance.SleekOnClickUndo();
 
@@ -87,7 +87,7 @@ public class SleekGamePlayPanel : MonoBehaviour
         StaticData.BtnClickSoundAction?.Invoke();
 
      
-        GameStartupManager.Instance.ShowRewarded(() =>
+        AdsManager.Instance.ShowRewarded(() =>
        {
            StartCoroutine(SkipLevelCorotutin());
        });
@@ -108,7 +108,7 @@ public class SleekGamePlayPanel : MonoBehaviour
         if (StaticData.IsSleekVibrationEnabled)
            MMVibrationManager.Haptic(HapticTypes.Selection, false, true, this);
 
-           GameStartupManager.Instance.ShowInterstitial(() =>
+           AdsManager.Instance.ShowInterstitial(() =>
            {
         StaticData.BtnClickSoundAction?.Invoke();
                SleekGameManager.SleekLoadScene("Home");
