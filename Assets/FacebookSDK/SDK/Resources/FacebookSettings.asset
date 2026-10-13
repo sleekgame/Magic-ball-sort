@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Facebook.Unity.Settings.dll::Facebook.Unity.Settings.FacebookSettings
   selectedAppIndex: 0
   clientTokens:
-  - 46a2a8ac62d8d325d33546d95d4c9746
+  - 99640f1131f9c6478b35c249d0b6594a
   appIds:
-  - 1572310761350778
+  - 1726739885080252
   appLabels:
   - Magic Ball Sort - Puzzle game
   cookie: 1

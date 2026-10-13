@@ -73,10 +73,13 @@ public static class FirebaseService
     /// <param name="timeoutMs">Never block the splash longer than this.</param>
     public static async Task FetchRemoteConfigAsync(string key, TimeSpan cacheExpiration, int timeoutMs = 5000)
     {
-        if (!IsReady) return;
 
+        Debug.Log("Fetching remote config for key: " + key + ", cache expiration: " + cacheExpiration + ", timeout: " + timeoutMs);
+        if (!IsReady) return;
+Debug.Log("Firebase ready: " + IsReady);
         try
         {
+            Debug.Log("Fetching remote config...");
             var rc = FirebaseRemoteConfig.DefaultInstance;
             var fetch = rc.FetchAsync(cacheExpiration);
             var finished = await Task.WhenAny(fetch, Task.Delay(timeoutMs));
@@ -93,6 +96,10 @@ public static class FirebaseService
                 AdConfig = JsonUtility.FromJson<RemoteConfigData>(json);
                 Debug.Log("Remote config loaded: " + json);
             }
+            else
+            {
+                Debug.LogWarning("Remote config key not found: " + key);
+            }   
         }
         catch (Exception e)
         {

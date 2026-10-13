@@ -364,7 +364,7 @@ namespace Gameplay
             StaticData.GameCoin += UIManager.GameRewardCoin;
             goldTxt.text = StaticData.GameCoin.ToString();
 
-            if (SleekLevelManager.Instance.Level.Number >= FirebaseService.AdConfig.AdSetting.LevelCound_On_Ads_Start)
+            if (FirebaseService.AdConfig != null && FirebaseService.AdConfig.AdSetting != null && SleekLevelManager.Instance.Level.Number >= FirebaseService.AdConfig.AdSetting.LevelCound_On_Ads_Start)
             {
                 int i = Random.Range(0, 20);
 

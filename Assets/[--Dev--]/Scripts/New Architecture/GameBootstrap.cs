@@ -104,16 +104,24 @@ public class GameBootstrap : MonoBehaviour
     // ------------------------------------------------------------------ steps
     IEnumerator LoadRemoteConfigStep()
     {
+        Debug.Log("Loading remote config...");
         if (!NetworkUtil.HasInternet) yield break;
+
+        Debug.Log("Waiting for Firebase...");
 
         if (!FirebaseService.IsReady)
             yield return NetworkUtil.WaitForTask(FirebaseService.InitAsync());
+            Debug.Log("Firebase ready: " + FirebaseService.IsReady);
 
         if (!FirebaseService.IsReady) yield break;
+
+        Debug.Log("Fetching remote config...");
 
         var cache = testMode ? TimeSpan.Zero : TimeSpan.FromHours(1);
         yield return NetworkUtil.WaitForTask(
             FirebaseService.FetchRemoteConfigAsync(Key, cache, 5000));
+
+            Debug.Log("Remote config fetched: " + (FirebaseService.AdConfig != null));
     }
 
     IEnumerator InitAdsStep()

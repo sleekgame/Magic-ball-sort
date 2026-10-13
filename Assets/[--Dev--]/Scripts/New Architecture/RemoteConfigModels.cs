@@ -9,7 +9,6 @@ public class AdSetting
     public string Banner;
     public string Interstitial;
     public string Rewarded;
-    public string Native;
 }
 
 [Serializable]
