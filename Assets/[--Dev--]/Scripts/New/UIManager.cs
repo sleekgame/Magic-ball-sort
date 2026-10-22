@@ -49,29 +49,34 @@ namespace MainMenu
             StaticData.CoinTxtUpdateAction += CointxtUpadte;
 
             Debug.Log("VVV Subscribing to Banner UI Events");
-            GameBootstrap.OnBannerUiShow += () =>
-                        {
-                            Debug.Log("VVV Banner UI Show Event Triggered");
-                            if (bottomUIContainer != null)
-                            {
-
-                                bottomUIContainer.padding.top = -140; // Adjust this value as needed based on your banner height and design
-                                LayoutRebuilder.ForceRebuildLayoutImmediate(bottomUIContainer.GetComponent<RectTransform>());
-
-
-                                Debug.Log($"VVV Adjusted bottom UI padding for banner: {bottomUIContainer.padding.bottom}px");
-                            }
-                        };
-            GameBootstrap.OnBannerUiHide += () =>
-            {
-                Debug.Log("VVV Banner UI Hide Event Triggered");
-                // bottomUIContainer.padding.top = -70; // Adjust this value as needed based on your banner height and design
-
-                bottomUIContainer.padding.top = -70;
-                LayoutRebuilder.ForceRebuildLayoutImmediate(bottomUIContainer.GetComponent<RectTransform>());
-            };
-            GameObject.Find("AdsManager").GetComponent<AdsManager>().ShowBanner();
+            AdsManager.OnBannerUiShow += RefreshBannerPadding;
+            AdsManager.OnBannerUiHide += RefreshBannerPadding;
+            if (AdsManager.Instance != null) AdsManager.Instance.ShowBanner();
+            RefreshBannerPadding();
             CointxtUpadte();
+        }
+
+        private const int PaddingWithBanner = -140;
+        private const int PaddingWithoutBanner = -70;
+        private int m_appliedPadding = int.MinValue;
+
+        // Poll the real banner state so a late load / failure is always reflected, even if no event is raised.
+        private void Update()
+        {
+            RefreshBannerPadding();
+        }
+
+        private void RefreshBannerPadding()
+        {
+            if (bottomUIContainer == null) return;
+
+            int target = AdsManager.IsBannerON ? PaddingWithBanner : PaddingWithoutBanner;
+            if (target == m_appliedPadding && bottomUIContainer.padding.top == target) return;
+
+            m_appliedPadding = target;
+            bottomUIContainer.padding.top = target;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(bottomUIContainer.GetComponent<RectTransform>());
+            Debug.Log($"VVV Bottom UI padding set to {target}");
         }
 
 
@@ -79,8 +84,8 @@ namespace MainMenu
         {
             StaticData.CoinTxtUpdateAction -= CointxtUpadte;
 
-            GameBootstrap.OnBannerUiShow = null;
-            GameBootstrap.OnBannerUiHide = null;
+            AdsManager.OnBannerUiShow -= RefreshBannerPadding;
+            AdsManager.OnBannerUiHide -= RefreshBannerPadding;
         }
 
         void Start()
