@@ -1,4 +1,4 @@
-Library: /Users/rajdobariya/Downloads/Utsav/in-house/MagicBall/Magic-ball-sort/Temp/BurstOutput/tempburstlibs/arm64-v8a/lib_burst_generated
+Library: /Users/rajdobariya/Downloads/Utsav/in-house/Production/Magic-ball-sort/Temp/BurstOutput/tempburstlibs/arm64-v8a/lib_burst_generated
 --platform=Android
 --minimum-os-version=
 --backend=burst-llvm-21
@@ -9,10 +9,10 @@ Library: /Users/rajdobariya/Downloads/Utsav/in-house/MagicBall/Magic-ball-sort/T
 --float-precision=Standard
 --target-framework=NetFramework
 --generate-link-xml=Temp/burst.link.xml
---temp-folder=/Users/rajdobariya/Downloads/Utsav/in-house/MagicBall/Magic-ball-sort/Temp/Burst
+--temp-folder=/Users/rajdobariya/Downloads/Utsav/in-house/Production/Magic-ball-sort/Temp/Burst
 --key-folder=/Applications/Unity/Hub/Editor/6000.3.25f1/PlaybackEngines/AndroidPlayer
---decode-folder=/Users/rajdobariya/Downloads/Utsav/in-house/MagicBall/Magic-ball-sort/Library/Burst
---output=/Users/rajdobariya/Downloads/Utsav/in-house/MagicBall/Magic-ball-sort/Temp/BurstOutput/tempburstlibs/arm64-v8a/lib_burst_generated
+--decode-folder=/Users/rajdobariya/Downloads/Utsav/in-house/Production/Magic-ball-sort/Library/Burst
+--output=/Users/rajdobariya/Downloads/Utsav/in-house/Production/Magic-ball-sort/Temp/BurstOutput/tempburstlibs/arm64-v8a/lib_burst_generated
 --pdb-search-paths=Temp/ManagedSymbols/
 
 --method=Unity.Burst.BurstCompiler+BurstCompilerHelper, Unity.Burst, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null::IsBurstEnabled()--8c2be93e18276203cbd918daa2748a10

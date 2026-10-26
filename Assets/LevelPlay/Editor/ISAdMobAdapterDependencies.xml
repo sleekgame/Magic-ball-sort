@@ -1,14 +1,10 @@
 <dependencies>
-  <unityversion>5.31.0.0</unityversion>
+  <unityversion>5.34.0.0</unityversion>
   <androidPackages>
-    <androidPackage spec="com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.5.0">
+    <androidPackage spec="com.unity3d.ads-mediation:admob-adapter:5.19.0">
       <repositories>
         <repository>https://maven.google.com/</repository>
       </repositories>
-    </androidPackage>
-  </androidPackages>
-  <androidPackages>
-    <androidPackage spec="com.unity3d.ads-mediation:admob-adapter:5.16.0">
     </androidPackage>
   </androidPackages>
   <iosPods>
@@ -18,4 +14,7 @@
       </sources>
     </iosPod>
   </iosPods>
+  <remoteSwiftPackage url="https://github.com/ironsource-mobile/LevelPlay-AdMob-Adapter-Swift-Package" version="5.17.0">
+    <swiftPackage name="AdMobAdapter" replacesPod="IronSourceAdMobAdapter" />
+  </remoteSwiftPackage>
 </dependencies>

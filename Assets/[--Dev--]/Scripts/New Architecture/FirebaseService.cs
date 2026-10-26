@@ -103,6 +103,7 @@ Debug.Log("Firebase ready: " + IsReady);
         }
         catch (Exception e)
         {
+            
             Debug.LogWarning("Remote config error: " + e);
         }
     }

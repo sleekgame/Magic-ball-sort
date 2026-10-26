@@ -1,0 +1,23 @@
+# ninja log v5
+0	1083	1792991235927969050	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	ff765eb197cca077
+1	962	1792991235809154718	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	f0e632e1cbadff8e
+1	870	1792991235716554255	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	8f79f46f2ba6bcbb
+1	782	1792991235629064399	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	c837ed793b772f6a
+1	779	1792991235627370225	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	9a8b47618ad08956
+1	707	1792991235552328633	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	5bb2f215df16abfe
+0	794	1792991235641609498	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	ba1a3378e0b5de42
+164	257	1792991235085831262	/Users/rajdobariya/Downloads/Utsav/in-house/Production/Magic-ball-sort/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/66126drn/obj/arm64-v8a/libswappywrapper.so	b45a1768cc130796
+1	751	1792991235598439968	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	89adb4e0eceec38a
+1083	1139	1792991235981405252	/Users/rajdobariya/Downloads/Utsav/in-house/Production/Magic-ball-sort/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/66126drn/obj/arm64-v8a/libgame.so	c20dabad4f234102
+1	164	1792991235013492224	FramePacing/CMakeFiles/swappywrapper.dir/UnitySwappyWrapper.cpp.o	29a3725160795d06
+14	256	1792991813858126006	FramePacing/CMakeFiles/swappywrapper.dir/UnitySwappyWrapper.cpp.o	29a3725160795d06
+256	513	1792991814092905586	/Users/rajdobariya/Downloads/Utsav/in-house/Production/Magic-ball-sort/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/66126drn/obj/arm64-v8a/libswappywrapper.so	b45a1768cc130796
+13	658	1792991814258736343	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	c837ed793b772f6a
+13	722	1792991814322936479	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	9a8b47618ad08956
+13	728	1792991814329674590	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	ba1a3378e0b5de42
+14	729	1792991814329579798	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	89adb4e0eceec38a
+13	747	1792991814347932373	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	5bb2f215df16abfe
+14	794	1792991814395357565	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	8f79f46f2ba6bcbb
+13	825	1792991814426279441	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	f0e632e1cbadff8e
+12	881	1792991814481959376	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	ff765eb197cca077
+881	913	1792991814514598092	/Users/rajdobariya/Downloads/Utsav/in-house/Production/Magic-ball-sort/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/66126drn/obj/arm64-v8a/libgame.so	c20dabad4f234102
