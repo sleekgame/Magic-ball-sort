@@ -53,6 +53,7 @@ namespace MainMenu
             AdsManager.OnBannerUiHide += RefreshBannerPadding;
             if (AdsManager.Instance != null) AdsManager.Instance.ShowBanner();
             RefreshBannerPadding();
+            StartCoroutine(RefreshBannerPaddingDelayed());
             CointxtUpadte();
         }
 
@@ -60,15 +61,35 @@ namespace MainMenu
         private const int PaddingWithoutBanner = -70;
         private int m_appliedPadding = int.MinValue;
 
+        private IEnumerator RefreshBannerPaddingDelayed()
+        {
+            yield return null;
+            RefreshBannerPadding();
+            yield return new WaitForSeconds(0.2f);
+            RefreshBannerPadding();
+        }
+
         // Poll the real banner state so a late load / failure is always reflected, even if no event is raised.
         private void Update()
         {
             RefreshBannerPadding();
         }
 
-        private void RefreshBannerPadding()
+        public void RefreshBannerPadding()
         {
-            if (bottomUIContainer == null) return;
+            if (bottomUIContainer == null)
+            {
+                var groups = GetComponentsInChildren<HorizontalLayoutGroup>(true);
+                foreach (var g in groups)
+                {
+                    if (g.gameObject.name.ToLower().Contains("bottom"))
+                    {
+                        bottomUIContainer = g;
+                        break;
+                    }
+                }
+                if (bottomUIContainer == null) return;
+            }
 
             int target = AdsManager.IsBannerON ? PaddingWithBanner : PaddingWithoutBanner;
             if (target == m_appliedPadding && bottomUIContainer.padding.top == target) return;
@@ -76,7 +97,7 @@ namespace MainMenu
             m_appliedPadding = target;
             bottomUIContainer.padding.top = target;
             LayoutRebuilder.ForceRebuildLayoutImmediate(bottomUIContainer.GetComponent<RectTransform>());
-            Debug.Log($"VVV Bottom UI padding set to {target}");
+            Debug.Log($"VVV Bottom UI padding set to {target} (IsBannerON={AdsManager.IsBannerON})");
         }
 
 

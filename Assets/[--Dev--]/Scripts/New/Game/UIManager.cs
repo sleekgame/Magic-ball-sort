@@ -1,5 +1,6 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 using System;
 using MoreMountains.NiceVibrations;
@@ -23,7 +24,12 @@ namespace Gameplay
         [SerializeField] Sprite[] BackgroundSprite;
         [SerializeField] UnityEngine.UI.Image BackGroundimage;
 
+        [Header("Banner UI")]
+        [SerializeField] private HorizontalLayoutGroup bottomUIContainer;
 
+        private const int PaddingWithBanner = -140;
+        private const int PaddingWithoutBanner = -70;
+        private int m_appliedPadding = int.MinValue;
 
         private void Awake()
         {
@@ -31,20 +37,76 @@ namespace Gameplay
             Debug.Log("UI Manager + Game Scene");
 
             BackGroundimage.sprite = BackgroundSprite[StaticData.CurrantThemeIndex];
+
+            if (bottomUIContainer == null)
+            {
+                var groups = FindObjectsOfType<HorizontalLayoutGroup>(true);
+                foreach (var g in groups)
+                {
+                    if (g.gameObject.name.ToLower().Contains("bottom"))
+                    {
+                        bottomUIContainer = g;
+                        break;
+                    }
+                }
+            }
         }
-
-
 
         private void OnEnable()
         {
             SleekLevelManager.SleekLevelCompleted += Sleek_Level_Manager_OnLevel_Completed;
-        }
 
+            AdsManager.OnBannerUiShow += RefreshBannerPadding;
+            AdsManager.OnBannerUiHide += RefreshBannerPadding;
+            if (AdsManager.Instance != null) AdsManager.Instance.ShowBanner();
+            RefreshBannerPadding();
+            StartCoroutine(RefreshBannerPaddingDelayed());
+        }
 
         private void OnDisable()
         {
-
             SleekLevelManager.SleekLevelCompleted -= Sleek_Level_Manager_OnLevel_Completed;
+
+            AdsManager.OnBannerUiShow -= RefreshBannerPadding;
+            AdsManager.OnBannerUiHide -= RefreshBannerPadding;
+        }
+
+        private IEnumerator RefreshBannerPaddingDelayed()
+        {
+            yield return null;
+            RefreshBannerPadding();
+            yield return new WaitForSeconds(0.2f);
+            RefreshBannerPadding();
+        }
+
+        private void Update()
+        {
+            RefreshBannerPadding();
+        }
+
+        public void RefreshBannerPadding()
+        {
+            if (bottomUIContainer == null)
+            {
+                var groups = FindObjectsOfType<HorizontalLayoutGroup>(true);
+                foreach (var g in groups)
+                {
+                    if (g.gameObject.name.ToLower().Contains("bottom"))
+                    {
+                        bottomUIContainer = g;
+                        break;
+                    }
+                }
+                if (bottomUIContainer == null) return;
+            }
+
+            int target = AdsManager.IsBannerON ? PaddingWithBanner : PaddingWithoutBanner;
+            if (target == m_appliedPadding && bottomUIContainer.padding.top == target) return;
+
+            m_appliedPadding = target;
+            bottomUIContainer.padding.top = target;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(bottomUIContainer.GetComponent<RectTransform>());
+            Debug.Log($"VVV [Game] Bottom UI padding set to {target} (IsBannerON={AdsManager.IsBannerON})");
         }
 
         private void Sleek_Level_Manager_OnLevel_Completed()

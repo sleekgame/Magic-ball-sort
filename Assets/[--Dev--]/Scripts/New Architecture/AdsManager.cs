@@ -168,17 +168,58 @@ public class AdsManager : MonoBehaviour
 
     void ClearShowingFlag() => isShowingFullscreenAd = false;
 
-    bool ShouldShowBannerInCurrentScene() =>
-        Array.IndexOf(bannerScenes, SceneManager.GetActiveScene().name) >= 0;
+    private static readonly System.Collections.Concurrent.ConcurrentQueue<Action> mainThreadActions = new System.Collections.Concurrent.ConcurrentQueue<Action>();
+
+    public static void DispatchOnMainThread(Action action)
+    {
+        if (action == null) return;
+        mainThreadActions.Enqueue(action);
+    }
+
+    void Update()
+    {
+        while (mainThreadActions.TryDequeue(out var action))
+        {
+            action?.Invoke();
+        }
+    }
+
+    public static void TriggerBannerUiShow()
+    {
+        IsBannerON = true;
+        DispatchOnMainThread(() =>
+        {
+            OnBannerUiShow?.Invoke();
+            GameBootstrap.OnBannerUiShow?.Invoke();
+        });
+    }
+
+    public static void TriggerBannerUiHide()
+    {
+        IsBannerON = false;
+        DispatchOnMainThread(() =>
+        {
+            OnBannerUiHide?.Invoke();
+            GameBootstrap.OnBannerUiHide?.Invoke();
+        });
+    }
+
+    public bool ShouldShowBannerInScene(string sceneName)
+    {
+        if (string.IsNullOrEmpty(sceneName)) sceneName = SceneManager.GetActiveScene().name;
+        if (bannerScenes != null && Array.IndexOf(bannerScenes, sceneName) >= 0) return true;
+        return sceneName == "Home" || sceneName == "Game";
+    }
 
     void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (adsReady) ApplyBannerForScene();
+        if (adsReady) ApplyBannerForScene(scene.name);
     }
 
-    void ApplyBannerForScene()
+    public void ApplyBannerForScene(string sceneName = null)
     {
-        if (ShouldShowBannerInCurrentScene()) ShowBanner();
+        string targetScene = !string.IsNullOrEmpty(sceneName) ? sceneName : SceneManager.GetActiveScene().name;
+        if (ShouldShowBannerInScene(targetScene)) ShowBanner();
         else HideBanner();
     }
 
@@ -195,17 +236,19 @@ public class AdsManager : MonoBehaviour
         if (bannerLoaded)
         {
             banner.ShowAd();
-            IsBannerON = true;
-            OnBannerUiShow?.Invoke();
+            TriggerBannerUiShow();
+        }
+        else
+        {
+            banner.LoadAd();
         }
     }
 
     public void HideBanner()
     {
         wantBanner = false;
-        IsBannerON = false;
         banner?.HideAd();
-        OnBannerUiHide?.Invoke();
+        TriggerBannerUiHide();
     }
 
     void CreateBanner()
@@ -217,6 +260,7 @@ public class AdsManager : MonoBehaviour
 
         banner = new LevelPlayBannerAd(setting.Banner, cfg.Build());
         banner.OnAdLoaded += BannerLoaded;
+        banner.OnAdDisplayed += BannerDisplayed;
         banner.OnAdLoadFailed += BannerLoadFailed;
         banner.OnAdDisplayFailed += BannerDisplayFailed;
         banner.LoadAd();
@@ -230,8 +274,7 @@ public class AdsManager : MonoBehaviour
         if (wantBanner && !adsRemoved)
         {
             banner.ShowAd();
-            IsBannerON = true;
-            OnBannerUiShow?.Invoke();
+            TriggerBannerUiShow();
         }
         else
         {
@@ -239,12 +282,20 @@ public class AdsManager : MonoBehaviour
         }
     }
 
+    void BannerDisplayed(LevelPlayAdInfo info)
+    {
+        bannerLoaded = true;
+        if (wantBanner && !adsRemoved)
+        {
+            TriggerBannerUiShow();
+        }
+    }
+
     void BannerLoadFailed(LevelPlayAdError error)
     {
         AppLog.W("Banner load failed: " + error);
         bannerLoaded = false;
-        IsBannerON = false;
-        OnBannerUiHide?.Invoke();
+        TriggerBannerUiHide();
 
         CancelInvoke(nameof(RetryBanner));
         Invoke(nameof(RetryBanner), Backoff(++bannerRetry));
@@ -253,8 +304,7 @@ public class AdsManager : MonoBehaviour
     void BannerDisplayFailed(LevelPlayAdInfo info, LevelPlayAdError error)
     {
         AppLog.W("Banner display failed: " + error);
-        IsBannerON = false;
-        OnBannerUiHide?.Invoke();
+        TriggerBannerUiHide();
     }
 
     void RetryBanner()
@@ -319,6 +369,11 @@ public class AdsManager : MonoBehaviour
         Invoke(nameof(LoadInterstitial), 2f);
 
         action?.Invoke();
+
+        if (wantBanner && ShouldShowBannerInScene(SceneManager.GetActiveScene().name))
+        {
+            ShowBanner();
+        }
     }
 
     /// <summary>Shows an interstitial if ready, otherwise just runs the action. Action ALWAYS runs.</summary>
@@ -413,6 +468,11 @@ public class AdsManager : MonoBehaviour
         ScheduleClearShowingFlag();
         CancelInvoke(nameof(LoadRewarded));
         Invoke(nameof(LoadRewarded), 2f);
+
+        if (wantBanner && ShouldShowBannerInScene(SceneManager.GetActiveScene().name))
+        {
+            ShowBanner();
+        }
     }
 
     IEnumerator GiveReward()
