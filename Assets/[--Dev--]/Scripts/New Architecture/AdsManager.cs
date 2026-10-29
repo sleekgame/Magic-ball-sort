@@ -235,7 +235,13 @@ public class AdsManager : MonoBehaviour
 
         if (bannerLoaded)
         {
-            banner.ShowAd();
+            // Only call ShowAd() if the banner is not already showing.
+            // Redundant ShowAd() calls on an already-visible banner trigger native view recreation,
+            // which causes position jumping and layout glitches on auto-refresh.
+            if (!IsBannerON)
+            {
+                banner.ShowAd();
+            }
             TriggerBannerUiShow();
         }
         else
@@ -273,8 +279,13 @@ public class AdsManager : MonoBehaviour
 
         if (wantBanner && !adsRemoved)
         {
-            banner.ShowAd();
-            TriggerBannerUiShow();
+            // On auto-refresh, the banner view is already on screen.
+            // Do NOT call ShowAd() again or it shifts/recreates the native view.
+            if (!IsBannerON)
+            {
+                banner.ShowAd();
+                TriggerBannerUiShow();
+            }
         }
         else
         {
@@ -287,7 +298,10 @@ public class AdsManager : MonoBehaviour
         bannerLoaded = true;
         if (wantBanner && !adsRemoved)
         {
-            TriggerBannerUiShow();
+            if (!IsBannerON)
+            {
+                TriggerBannerUiShow();
+            }
         }
     }
 
@@ -295,7 +309,13 @@ public class AdsManager : MonoBehaviour
     {
         AppLog.W("Banner load failed: " + error);
         bannerLoaded = false;
-        TriggerBannerUiHide();
+
+        // If the banner was already visible when an auto-refresh attempt fails,
+        // the existing banner is still displayed on screen. Do NOT hide UI padding.
+        if (!IsBannerON)
+        {
+            TriggerBannerUiHide();
+        }
 
         CancelInvoke(nameof(RetryBanner));
         Invoke(nameof(RetryBanner), Backoff(++bannerRetry));
