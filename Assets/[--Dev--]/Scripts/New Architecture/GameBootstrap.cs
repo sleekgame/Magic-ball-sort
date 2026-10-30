@@ -37,8 +37,6 @@ public class GameBootstrap : MonoBehaviour
     [SerializeField] string reminderBody = "Come back and play.";
     [SerializeField] int reminderHour = 18;
 
-    const string Key = "Ad_Manager_Android_IronSource";
-
     void Awake()
     {
         if (Instance != null) { Destroy(gameObject); return; }
@@ -57,6 +55,9 @@ public class GameBootstrap : MonoBehaviour
         SetProgress(5);
         yield return null;
 
+        // Start ads init early in parallel so LevelPlay starts initializing right away
+        var adsInitCoroutine = StartCoroutine(InitAdsStep());
+
         // 1) Firebase starts first (Crashlytics catches errors from everything below).
         //    Runs in parallel with Localization.
         var firebaseTask = FirebaseService.InitAsync();
@@ -73,22 +74,20 @@ public class GameBootstrap : MonoBehaviour
         // 3) Google Play in-app update (only if online)
         if (NetworkUtil.HasInternet)
             yield return InAppUpdateService.CheckRoutine();
-        SetProgress(40);
+        SetProgress(50);
 
-        // 4) Remote config (max ~5 sec) then 5) Ads (max ~6 sec)
-        yield return LoadRemoteConfigStep();
-        SetProgress(60);
-
-        yield return InitAdsStep();
+        // 4) Ads (ensure ads step finished)
+        if (adsInitCoroutine != null)
+            yield return adsInitCoroutine;
         SetProgress(75);
 
-        // 6) Light SDKs - none of these block
+        // 5) Light SDKs - none of these block
         FacebookService.Init();
         FirebaseService.InitMessaging(fcmTopic);
         yield return NotificationService.InitRoutine();
         SetProgress(80);
 
-        // 7) Load the first scene
+        // 6) Load the first scene
         yield return LoadNextScene();
 
         // After the scene is active
@@ -102,38 +101,15 @@ public class GameBootstrap : MonoBehaviour
     }
 
     // ------------------------------------------------------------------ steps
-    IEnumerator LoadRemoteConfigStep()
-    {
-        Debug.Log("Loading remote config...");
-        if (!NetworkUtil.HasInternet) yield break;
-
-        Debug.Log("Waiting for Firebase...");
-
-        if (!FirebaseService.IsReady)
-            yield return NetworkUtil.WaitForTask(FirebaseService.InitAsync());
-            Debug.Log("Firebase ready: " + FirebaseService.IsReady);
-
-        if (!FirebaseService.IsReady) yield break;
-
-        Debug.Log("Fetching remote config...");
-
-        var cache = testMode ? TimeSpan.Zero : TimeSpan.FromHours(1);
-        yield return NetworkUtil.WaitForTask(
-            FirebaseService.FetchRemoteConfigAsync(Key, cache, 5000));
-
-            Debug.Log("Remote config fetched: " + (FirebaseService.AdConfig != null));
-    }
-
     IEnumerator InitAdsStep()
     {
-        var cfg = FirebaseService.AdConfig;
-        if (!NetworkUtil.HasInternet || cfg == null || cfg.AdSetting == null) yield break;
+        if (!NetworkUtil.HasInternet) yield break;
 
         var ads = AdsManager.Instance != null
             ? AdsManager.Instance
             : gameObject.AddComponent<AdsManager>();
 
-        yield return ads.InitRoutine(cfg.AdSetting, 6f);
+        yield return ads.InitRoutine(6f);
     }
 
     IEnumerator RetryOnlineServices()
@@ -144,9 +120,6 @@ public class GameBootstrap : MonoBehaviour
         {
             yield return wait;
             if (!NetworkUtil.HasInternet) continue;
-
-            if (FirebaseService.AdConfig == null)
-                yield return LoadRemoteConfigStep();
 
             yield return InitAdsStep();
 

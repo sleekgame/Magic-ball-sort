@@ -4,7 +4,14 @@
     <androidPackage spec="com.unity3d.ads-mediation:facebook-adapter:5.6.0">
     </androidPackage>
   </androidPackages>
+  <iosPods>
+    <iosPod name="IronSourceFacebookAdapter" version="5.6.0.0">
+      <sources>
+        <source>https://github.com/CocoaPods/Specs</source>
+      </sources>
+    </iosPod>
+  </iosPods>
   <remoteSwiftPackage url="https://github.com/ironsource-mobile/LevelPlay-Facebook-Adapter-Swift-Package" version="5.6.0">
-    <swiftPackage name="FacebookAdapter" />
+    <swiftPackage name="FacebookAdapter" replacesPod="IronSourceFacebookAdapter" />
   </remoteSwiftPackage>
 </dependencies>

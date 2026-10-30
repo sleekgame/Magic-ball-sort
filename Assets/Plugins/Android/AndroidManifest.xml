@@ -1,7 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" package="com.magic.Ball.Sort.Puzzle.games" android:versionCode="1" android:versionName="1.0">
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
   <application android:label="@string/app_name" android:icon="@drawable/app_icon">
+    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-4177087470101480~3646906354" />
     <meta-data android:name="custom_notification_android_activity" android:value="com.google.firebase.MessagingUnityPlayerActivity" />
     <activity android:name="com.google.firebase.MessagingUnityPlayerActivity" android:exported="true" android:theme="@style/BaseUnityGameActivityTheme">
       <intent-filter>

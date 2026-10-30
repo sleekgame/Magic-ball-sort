@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: LevelPlayMediationSettings
   m_EditorClassIdentifier: Unity.LevelPlay::LevelPlayMediationSettings
   EnableIronsourceSDKInitAPI: 1
-  AndroidAppKey: 257c218bd
+  AndroidAppKey: 291a87bdd
   IOSAppKey: 
-  DeclareAD_IDPermission: 0
+  DeclareAD_IDPermission: 1
   EnableAdapterDebug: 0
   EnableIntegrationHelper: 0

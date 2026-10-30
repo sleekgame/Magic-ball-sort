@@ -4,7 +4,6 @@ using Firebase;
 using Firebase.Analytics;
 using Firebase.Crashlytics;
 using Firebase.Messaging;
-using Firebase.RemoteConfig;
 using UnityEngine;
 
 /// <summary>
@@ -14,7 +13,6 @@ public static class FirebaseService
 {
     public static bool IsReady { get; private set; }
     public static FirebaseApp App { get; private set; }
-    public static RemoteConfigData AdConfig { get; private set; }
 
     static bool messagingStarted;
     static Task<bool> initTask;
@@ -67,45 +65,6 @@ public static class FirebaseService
     public static void LogEvent(string name, string param, string value)
     {
         if (IsReady) FirebaseAnalytics.LogEvent(name, param, value);
-    }
-
-    // ---------- Remote Config ----------
-    /// <param name="timeoutMs">Never block the splash longer than this.</param>
-    public static async Task FetchRemoteConfigAsync(string key, TimeSpan cacheExpiration, int timeoutMs = 5000)
-    {
-
-        Debug.Log("Fetching remote config for key: " + key + ", cache expiration: " + cacheExpiration + ", timeout: " + timeoutMs);
-        if (!IsReady) return;
-Debug.Log("Firebase ready: " + IsReady);
-        try
-        {
-            Debug.Log("Fetching remote config...");
-            var rc = FirebaseRemoteConfig.DefaultInstance;
-            var fetch = rc.FetchAsync(cacheExpiration);
-            var finished = await Task.WhenAny(fetch, Task.Delay(timeoutMs));
-
-            if (finished == fetch && fetch.Status == TaskStatus.RanToCompletion)
-                await rc.ActivateAsync();
-            else
-                Debug.LogWarning("Remote config fetch timed out / failed. Using last cached values.");
-
-            // Even if fetch failed we still read the last activated values.
-            string json = rc.GetValue(key).StringValue;
-            if (!string.IsNullOrEmpty(json))
-            {
-                AdConfig = JsonUtility.FromJson<RemoteConfigData>(json);
-                Debug.Log("Remote config loaded: " + json);
-            }
-            else
-            {
-                Debug.LogWarning("Remote config key not found: " + key);
-            }   
-        }
-        catch (Exception e)
-        {
-            
-            Debug.LogWarning("Remote config error: " + e);
-        }
     }
 
     // ---------- Cloud Messaging (push) ----------
