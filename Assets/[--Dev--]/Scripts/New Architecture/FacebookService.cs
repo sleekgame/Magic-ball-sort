@@ -23,6 +23,7 @@ public static class FacebookService
         FB.ActivateApp();
         FB.Mobile.SetAutoLogAppEventsEnabled(true);
         FB.Mobile.SetAdvertiserIDCollectionEnabled(true);
+        FB.Mobile.SetAdvertiserTrackingEnabled(true);
     }
 
     static void OnHideUnity(bool isGameShown)

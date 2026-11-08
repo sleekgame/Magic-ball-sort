@@ -53,13 +53,6 @@ public class SleekGamePlayPanel : MonoBehaviour
         else
         {
             AdsManager.Instance.ShowRewarded(() => SleekLevelManager.Instance.SleekOnClickUndo()); //  SleekLevelManager.Instance.SleekOnClickUndo();
-
-            // SleekLevelManager.Instance.SleekOnClickUndo();
-
-            // UnityAdmobFirebaseInitializer.Instance.ShowRewardedAd(() =>
-            // {
-            //     SleekLevelManager.Instance.SleekOnClickUndo();
-            // });
         }
 
         CheckUndoBtn();
