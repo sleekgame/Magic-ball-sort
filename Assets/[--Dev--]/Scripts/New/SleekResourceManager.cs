@@ -116,6 +116,7 @@ public partial class SleekResourceManager
 
      void ShowToast(string message)
     {
+        Debug.Log($"[Toast] {message}");
 #if UNITY_ANDROID && !UNITY_EDITOR
         AndroidJavaClass unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
         AndroidJavaObject activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity");

@@ -28,6 +28,13 @@ public class LoadingManager : MonoBehaviour
       }
       Instance = this;
       DontDestroyOnLoad(gameObject);
+
+      var canvas = GetComponent<Canvas>();
+      if (canvas != null)
+      {
+         canvas.overrideSorting = true;
+         canvas.sortingOrder = 999;
+      }
    }
 
    void Start()
@@ -35,13 +42,11 @@ public class LoadingManager : MonoBehaviour
       Invoke("ReqestNotificationPermission", 3f);
    }
 
-   
-
-
-void OnOffLoadingScreen(bool isOn)
-{
-   LoadingScreen.SetActive(isOn);
-}
-
-
+   void OnOffLoadingScreen(bool isOn)
+   {
+      if (LoadingScreen != null)
+      {
+         LoadingScreen.SetActive(isOn);
+      }
+   }
 }

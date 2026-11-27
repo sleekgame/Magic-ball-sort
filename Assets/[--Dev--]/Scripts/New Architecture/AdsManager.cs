@@ -8,10 +8,13 @@ using Unity.Services.LevelPlay;
 
 /// <summary>
 /// LevelPlay (ironSource) ads. Persistent singleton (lives on the GameBootstrap object).
-/// Ad objects are created ONCE and re-loaded (not destroyed/recreated every time) -> less memory + GC.
+/// On-demand loading: Ads load and display directly when triggered, with a loading screen.
+/// No background ad pre-loading.
 /// </summary>
 public class AdsManager : MonoBehaviour
 {
+    public const string AdRequestFailedMessage = "ad req faild";
+
     private static AdsManager s_Instance;
     public static AdsManager Instance
     {
@@ -68,11 +71,15 @@ public class AdsManager : MonoBehaviour
     bool initStarted, adsReady, initFailed;
     bool wantBanner, bannerLoaded;
     bool isInterstitialLoading, isRewardedLoading;
+    bool interstitialLoadSuccess, interstitialLoadFailed;
+    bool rewardedLoadSuccess, rewardedLoadFailed;
     bool rewardedEarned, isShowingFullscreenAd;
-    int bannerRetry, interRetry, rewardRetry;
+    int bannerRetry;
 
     Action pendingInterstitialAction;
     Action onSuccessReward;
+    Coroutine interstitialRoutine;
+    Coroutine rewardedRoutine;
 
     public static float GetBannerHight() =>
         Instance != null && Instance.banner != null ? Instance.banner.GetAdSize().Height : 0f;
@@ -120,12 +127,15 @@ public class AdsManager : MonoBehaviour
     {
         StaticData.RemoveAdCallBackAction -= OnRemoveAdsChanged;
         SceneManager.sceneLoaded -= OnSceneLoaded;
+        LoadingManager.OnLoadingScreenToggle?.Invoke(false);
     }
 
     void OnDestroy()
     {
         LevelPlay.OnInitSuccess -= OnInitSuccess;
         LevelPlay.OnInitFailed -= OnInitFailed;
+        if (interstitialRoutine != null) StopCoroutine(interstitialRoutine);
+        if (rewardedRoutine != null) StopCoroutine(rewardedRoutine);
         banner?.DestroyAd();
         interstitial?.DestroyAd();
         rewarded?.DestroyAd();
@@ -217,9 +227,10 @@ public class AdsManager : MonoBehaviour
         adsReady = true;
         initStarted = false;
         initFailed = false;
-        AppLog.I("LevelPlay init success - starting ad preloads");
+        AppLog.I("LevelPlay init success (on-demand loading enabled)");
 
-        DispatchOnMainThread(() => StartCoroutine(StaggeredLoad()));
+        // Apply banner if current scene requires it. Interstitial/Rewarded are loaded on-demand.
+        DispatchOnMainThread(() => ApplyBannerForScene());
     }
 
     void OnInitFailed(LevelPlayInitError error)
@@ -229,17 +240,6 @@ public class AdsManager : MonoBehaviour
         initFailed = true;
         initStarted = false; // allows a retry later
         AppLog.W("LevelPlay init failed: " + error);
-    }
-
-    // Loads one ad at a time to avoid CPU/memory spikes right at startup.
-    IEnumerator StaggeredLoad()
-    {
-        var wait = new WaitForSecondsRealtime(0.5f);
-        ApplyBannerForScene();
-        yield return wait;
-        LoadInterstitial();
-        yield return wait;
-        LoadRewarded();
     }
 
     // ------------------------------------------------------------------ helpers
@@ -349,9 +349,6 @@ public class AdsManager : MonoBehaviour
 
         if (bannerLoaded)
         {
-            // Only call ShowAd() if the banner is not already showing.
-            // Redundant ShowAd() calls on an already-visible banner trigger native view recreation,
-            // which causes position jumping and layout glitches on auto-refresh.
             if (!IsBannerON)
             {
                 banner.ShowAd();
@@ -395,8 +392,6 @@ public class AdsManager : MonoBehaviour
 
         if (wantBanner && !adsRemoved)
         {
-            // On auto-refresh, the banner view is already on screen.
-            // Do NOT call ShowAd() again or it shifts/recreates the native view.
             if (!IsBannerON)
             {
                 banner.ShowAd();
@@ -426,8 +421,6 @@ public class AdsManager : MonoBehaviour
         AppLog.W("Banner load failed: " + error);
         bannerLoaded = false;
 
-        // If the banner was already visible when an auto-refresh attempt fails,
-        // the existing banner is still displayed on screen. Do NOT hide UI padding.
         if (!IsBannerON)
         {
             TriggerBannerUiHide();
@@ -453,75 +446,75 @@ public class AdsManager : MonoBehaviour
     // ------------------------------------------------------------------ interstitial
     public bool IsInterstitialReady() => AdsEnabled && interstitial != null && interstitial.IsAdReady();
 
-    void LoadInterstitial()
+    void CreateInterstitial()
     {
-        if (adsRemoved || !AdsEnabled || !HasUnit(InterstitialId, "interstitial")) return;
+        if (interstitial != null) return;
 
-        if (interstitial == null)
-        {
-            interstitial = new LevelPlayInterstitialAd(InterstitialId);
-            interstitial.OnAdLoaded += InterLoaded;
-            interstitial.OnAdLoadFailed += InterLoadFailed;
-            interstitial.OnAdDisplayed += InterDisplayed;
-            interstitial.OnAdDisplayFailed += InterDisplayFailed;
-            interstitial.OnAdClosed += InterClosed;
-        }
-
-        if (isInterstitialLoading || interstitial.IsAdReady()) return;
-
-        isInterstitialLoading = true;
-        CancelInvoke(nameof(ResetInterstitialLoadingState));
-        Invoke(nameof(ResetInterstitialLoadingState), 25f);
-        interstitial.LoadAd();
-    }
-
-    void ResetInterstitialLoadingState()
-    {
-        isInterstitialLoading = false;
+        interstitial = new LevelPlayInterstitialAd(InterstitialId);
+        interstitial.OnAdLoaded += InterLoaded;
+        interstitial.OnAdLoadFailed += InterLoadFailed;
+        interstitial.OnAdDisplayed += InterDisplayed;
+        interstitial.OnAdDisplayFailed += InterDisplayFailed;
+        interstitial.OnAdClosed += InterClosed;
     }
 
     void InterLoaded(LevelPlayAdInfo info)
     {
-        isInterstitialLoading = false;
-        CancelInvoke(nameof(ResetInterstitialLoadingState));
-        interRetry = 0;
-        AppLog.I("Interstitial loaded successfully");
+        DispatchOnMainThread(() =>
+        {
+            AppLog.I("Interstitial loaded successfully");
+            interstitialLoadSuccess = true;
+            interstitialLoadFailed = false;
+            isInterstitialLoading = false;
+        });
     }
 
     void InterLoadFailed(LevelPlayAdError error)
     {
-        AppLog.W("Interstitial load failed: " + error);
-        isInterstitialLoading = false;
-        CancelInvoke(nameof(ResetInterstitialLoadingState));
-        CancelInvoke(nameof(LoadInterstitial));
-        Invoke(nameof(LoadInterstitial), Backoff(++interRetry));
+        DispatchOnMainThread(() =>
+        {
+            AppLog.W("Interstitial load failed: " + error);
+            interstitialLoadFailed = true;
+            interstitialLoadSuccess = false;
+            isInterstitialLoading = false;
+        });
     }
 
     void InterDisplayed(LevelPlayAdInfo info)
     {
-        isShowingFullscreenAd = true;
+        DispatchOnMainThread(() =>
+        {
+            isShowingFullscreenAd = true;
+            LoadingManager.OnLoadingScreenToggle?.Invoke(false);
+        });
     }
 
     void InterDisplayFailed(LevelPlayAdInfo info, LevelPlayAdError error)
     {
-        AppLog.W("Interstitial display failed: " + error);
-        FinishInterstitial();
+        DispatchOnMainThread(() =>
+        {
+            AppLog.W("Interstitial display failed: " + error);
+            StaticData.MassageAction?.Invoke(AdRequestFailedMessage);
+            FinishInterstitial();
+        });
     }
 
     void InterClosed(LevelPlayAdInfo info)
     {
-        lastInterstitialTime = DateTime.Now;
-        FinishInterstitial();
+        DispatchOnMainThread(() =>
+        {
+            lastInterstitialTime = DateTime.Now;
+            FinishInterstitial();
+        });
     }
 
     void FinishInterstitial()
     {
         ScheduleClearShowingFlag();
+        LoadingManager.OnLoadingScreenToggle?.Invoke(false);
         var action = pendingInterstitialAction;
         pendingInterstitialAction = null;
-
-        CancelInvoke(nameof(LoadInterstitial));
-        Invoke(nameof(LoadInterstitial), 1.5f);
+        interstitialRoutine = null;
 
         try
         {
@@ -538,122 +531,190 @@ public class AdsManager : MonoBehaviour
         }
     }
 
-    /// <summary>Shows an interstitial if ready, otherwise just runs the action. Action ALWAYS runs.</summary>
+    /// <summary>
+    /// Loads the interstitial on demand with a loading screen and shows it once loaded.
+    /// If loading fails, shows "ad req faild" message and continues the game.
+    /// </summary>
     public void ShowInterstitial(Action action = null)
     {
-        if (adsRemoved || !AdsEnabled || !HasUnit(InterstitialId, "interstitial"))
+        if (adsRemoved)
         {
             try { action?.Invoke(); } catch (Exception e) { AppLog.E("Interstitial action error: " + e); }
             return;
         }
 
+        if (isShowingFullscreenAd || isInterstitialLoading || isRewardedLoading)
+        {
+            AppLog.W("An ad is already active or loading.");
+            try { action?.Invoke(); } catch (Exception e) { AppLog.E("Interstitial action error: " + e); }
+            return;
+        }
+
+        if (!NetworkUtil.HasInternet || !HasUnit(InterstitialId, "interstitial"))
+        {
+            StaticData.MassageAction?.Invoke(AdRequestFailedMessage);
+            try { action?.Invoke(); } catch (Exception e) { AppLog.E("Interstitial action error: " + e); }
+            return;
+        }
+
+        if (interstitialRoutine != null)
+        {
+            StopCoroutine(interstitialRoutine);
+        }
+        interstitialRoutine = StartCoroutine(ShowInterstitialRoutine(action));
+    }
+
+    IEnumerator ShowInterstitialRoutine(Action action)
+    {
+        pendingInterstitialAction = action;
+
+        if (!adsReady && IsLevelPlaySdkInitialized())
+        {
+            adsReady = true;
+        }
+
+        if (interstitial == null)
+        {
+            CreateInterstitial();
+        }
+
+        // Show loading screen while ad is loading
+        LoadingManager.OnLoadingScreenToggle?.Invoke(true);
+
+        // If ad is already ready, show immediately
         if (interstitial != null && interstitial.IsAdReady())
         {
-            pendingInterstitialAction = action;
+            LoadingManager.OnLoadingScreenToggle?.Invoke(false);
+            isShowingFullscreenAd = true;
+            interstitial.ShowAd();
+            interstitialRoutine = null;
+            yield break;
+        }
+
+        isInterstitialLoading = true;
+        interstitialLoadSuccess = false;
+        interstitialLoadFailed = false;
+
+        interstitial.LoadAd();
+
+        float timer = 0f;
+        const float timeout = 12f;
+
+        while (!interstitialLoadSuccess && !interstitialLoadFailed && timer < timeout)
+        {
+            timer += Time.unscaledDeltaTime;
+            yield return null;
+        }
+
+        isInterstitialLoading = false;
+        LoadingManager.OnLoadingScreenToggle?.Invoke(false);
+
+        if (interstitialLoadSuccess && interstitial != null && interstitial.IsAdReady())
+        {
             isShowingFullscreenAd = true;
             interstitial.ShowAd();
         }
         else
         {
-            LoadInterstitial();
-            try { action?.Invoke(); } catch (Exception e) { AppLog.E("Interstitial action error: " + e); }
+            AppLog.W("Interstitial load failed or timed out.");
+            StaticData.MassageAction?.Invoke(AdRequestFailedMessage);
+            FinishInterstitial();
         }
+
+        interstitialRoutine = null;
     }
 
     // ------------------------------------------------------------------ rewarded
     public bool IsRewardedReady() => AdsEnabled && rewarded != null && rewarded.IsAdReady();
 
-    void LoadRewarded()
+    void CreateRewarded()
     {
-        if (!AdsEnabled || !HasUnit(RewardedId, "rewarded")) return;
+        if (rewarded != null) return;
 
-        if (rewarded == null)
-        {
-            rewarded = new LevelPlayRewardedAd(RewardedId);
-            rewarded.OnAdLoaded += RewardLoaded;
-            rewarded.OnAdLoadFailed += RewardLoadFailed;
-            rewarded.OnAdDisplayed += RewardDisplayed;
-            rewarded.OnAdDisplayFailed += RewardDisplayFailed;
-            rewarded.OnAdRewarded += RewardEarned;
-            rewarded.OnAdClosed += RewardClosed;
-        }
-
-        if (isRewardedLoading || rewarded.IsAdReady()) return;
-
-        isRewardedLoading = true;
-        CancelInvoke(nameof(ResetRewardedLoadingState));
-        Invoke(nameof(ResetRewardedLoadingState), 25f);
-        rewarded.LoadAd();
-    }
-
-    void ResetRewardedLoadingState()
-    {
-        isRewardedLoading = false;
+        rewarded = new LevelPlayRewardedAd(RewardedId);
+        rewarded.OnAdLoaded += RewardLoaded;
+        rewarded.OnAdLoadFailed += RewardLoadFailed;
+        rewarded.OnAdDisplayed += RewardDisplayed;
+        rewarded.OnAdDisplayFailed += RewardDisplayFailed;
+        rewarded.OnAdRewarded += RewardEarned;
+        rewarded.OnAdClosed += RewardClosed;
     }
 
     void RewardLoaded(LevelPlayAdInfo info)
     {
-        isRewardedLoading = false;
-        CancelInvoke(nameof(ResetRewardedLoadingState));
-        rewardRetry = 0;
-        AppLog.I("Rewarded ad loaded successfully");
+        DispatchOnMainThread(() =>
+        {
+            AppLog.I("Rewarded ad loaded successfully");
+            rewardedLoadSuccess = true;
+            rewardedLoadFailed = false;
+            isRewardedLoading = false;
+        });
     }
 
     void RewardLoadFailed(LevelPlayAdError error)
     {
-        AppLog.W("Rewarded load failed: " + error);
-        isRewardedLoading = false;
-        CancelInvoke(nameof(ResetRewardedLoadingState));
-        CancelInvoke(nameof(LoadRewarded));
-        Invoke(nameof(LoadRewarded), Backoff(++rewardRetry));
+        DispatchOnMainThread(() =>
+        {
+            AppLog.W("Rewarded load failed: " + error);
+            rewardedLoadFailed = true;
+            rewardedLoadSuccess = false;
+            isRewardedLoading = false;
+        });
     }
 
     void RewardDisplayed(LevelPlayAdInfo info)
     {
-        rewardedEarned = false;
-        CancelInvoke(nameof(SafetyDismissLoadingScreen));
-        LoadingManager.OnLoadingScreenToggle?.Invoke(false);
+        DispatchOnMainThread(() =>
+        {
+            rewardedEarned = false;
+            isShowingFullscreenAd = true;
+            LoadingManager.OnLoadingScreenToggle?.Invoke(false);
+        });
     }
 
     void RewardDisplayFailed(LevelPlayAdInfo info, LevelPlayAdError error)
     {
-        AppLog.W("Rewarded display failed: " + error);
-        rewardedEarned = false;
-        onSuccessReward = null;
-        CancelInvoke(nameof(SafetyDismissLoadingScreen));
-        LoadingManager.OnLoadingScreenToggle?.Invoke(false);
-        ScheduleClearShowingFlag();
-        CancelInvoke(nameof(LoadRewarded));
-        Invoke(nameof(LoadRewarded), 2f);
+        DispatchOnMainThread(() =>
+        {
+            AppLog.W("Rewarded display failed: " + error);
+            rewardedEarned = false;
+            onSuccessReward = null;
+            LoadingManager.OnLoadingScreenToggle?.Invoke(false);
+            ScheduleClearShowingFlag();
+            StaticData.MassageAction?.Invoke(AdRequestFailedMessage);
+        });
     }
 
     void RewardEarned(LevelPlayAdInfo info, LevelPlayReward reward)
     {
-        if (rewardedEarned) return;
-        rewardedEarned = true;
-        StartCoroutine(GiveReward());
+        DispatchOnMainThread(() =>
+        {
+            if (rewardedEarned) return;
+            rewardedEarned = true;
+            StartCoroutine(GiveReward());
+        });
     }
 
     void RewardClosed(LevelPlayAdInfo info)
     {
-        lastInterstitialTime = DateTime.Now;
-        CancelInvoke(nameof(SafetyDismissLoadingScreen));
-        LoadingManager.OnLoadingScreenToggle?.Invoke(false);
-
-        if (!rewardedEarned)
+        DispatchOnMainThread(() =>
         {
-            onSuccessReward = null;
-        }
+            lastInterstitialTime = DateTime.Now;
+            LoadingManager.OnLoadingScreenToggle?.Invoke(false);
 
-        rewardedEarned = false;
-        ScheduleClearShowingFlag();
-        CancelInvoke(nameof(LoadRewarded));
-        Invoke(nameof(LoadRewarded), 1.5f);
+            if (!rewardedEarned)
+            {
+                onSuccessReward = null;
+            }
 
-        if (wantBanner && ShouldShowBannerInScene(SceneManager.GetActiveScene().name))
-        {
-            ShowBanner();
-        }
+            rewardedEarned = false;
+            ScheduleClearShowingFlag();
+
+            if (wantBanner && ShouldShowBannerInScene(SceneManager.GetActiveScene().name))
+            {
+                ShowBanner();
+            }
+        });
     }
 
     IEnumerator GiveReward()
@@ -671,49 +732,93 @@ public class AdsManager : MonoBehaviour
         {
             AppLog.E("Reward callback error: " + e);
         }
-        CancelInvoke(nameof(SafetyDismissLoadingScreen));
         LoadingManager.OnLoadingScreenToggle?.Invoke(false);
     }
 
-    void SafetyDismissLoadingScreen()
-    {
-        LoadingManager.OnLoadingScreenToggle?.Invoke(false);
-    }
-
+    /// <summary>
+    /// Loads the rewarded ad on demand with a loading screen and shows it once loaded.
+    /// If loading fails, shows "ad req faild" message.
+    /// </summary>
     public void ShowRewarded(Action reward)
     {
-        if (!NetworkUtil.HasInternet)
+        if (isShowingFullscreenAd || isInterstitialLoading || isRewardedLoading)
         {
-            StaticData.MassageAction?.Invoke("No internet connection");
+            AppLog.W("An ad is already active or loading.");
             return;
         }
 
-        if (!AdsEnabled || !HasUnit(RewardedId, "rewarded"))
+        if (!NetworkUtil.HasInternet || !HasUnit(RewardedId, "rewarded"))
         {
-            if (IsLevelPlaySdkInitialized())
-            {
-                OnInitSuccess(null);
-            }
-            StaticData.MassageAction?.Invoke("Ad is not ready yet");
-            LoadRewarded();
+            StaticData.MassageAction?.Invoke(AdRequestFailedMessage);
             return;
         }
 
+        if (rewardedRoutine != null)
+        {
+            StopCoroutine(rewardedRoutine);
+        }
+        rewardedRoutine = StartCoroutine(ShowRewardedRoutine(reward));
+    }
+
+    IEnumerator ShowRewardedRoutine(Action reward)
+    {
+        onSuccessReward = reward;
+        rewardedEarned = false;
+
+        if (!adsReady && IsLevelPlaySdkInitialized())
+        {
+            adsReady = true;
+        }
+
+        if (rewarded == null)
+        {
+            CreateRewarded();
+        }
+
+        // Show loading screen while ad is loading
+        LoadingManager.OnLoadingScreenToggle?.Invoke(true);
+
+        // If ad is already ready, show immediately
         if (rewarded != null && rewarded.IsAdReady())
         {
-            onSuccessReward = reward;
-            rewardedEarned = false;
+            LoadingManager.OnLoadingScreenToggle?.Invoke(false);
             isShowingFullscreenAd = true;
-            LoadingManager.OnLoadingScreenToggle?.Invoke(true);
-            CancelInvoke(nameof(SafetyDismissLoadingScreen));
-            Invoke(nameof(SafetyDismissLoadingScreen), 4f);
+            rewarded.ShowAd();
+            rewardedRoutine = null;
+            yield break;
+        }
+
+        isRewardedLoading = true;
+        rewardedLoadSuccess = false;
+        rewardedLoadFailed = false;
+
+        rewarded.LoadAd();
+
+        float timer = 0f;
+        const float timeout = 12f;
+
+        while (!rewardedLoadSuccess && !rewardedLoadFailed && timer < timeout)
+        {
+            timer += Time.unscaledDeltaTime;
+            yield return null;
+        }
+
+        isRewardedLoading = false;
+        LoadingManager.OnLoadingScreenToggle?.Invoke(false);
+
+        if (rewardedLoadSuccess && rewarded != null && rewarded.IsAdReady())
+        {
+            isShowingFullscreenAd = true;
             rewarded.ShowAd();
         }
         else
         {
-            LoadRewarded();
-            StaticData.MassageAction?.Invoke("Ad is not ready yet");
+            AppLog.W("Rewarded load failed or timed out.");
+            StaticData.MassageAction?.Invoke(AdRequestFailedMessage);
+            onSuccessReward = null;
         }
+
+        rewardedRoutine = null;
     }
 
     // ------------------------------------------------------------------ app open (shown on resume)
@@ -758,7 +863,6 @@ public class AdsManager : MonoBehaviour
         if (!adsRemoved) return;
 
         CancelInvoke(nameof(RetryBanner));
-        CancelInvoke(nameof(LoadInterstitial));
 
         HideBanner();
         banner?.DestroyAd();
