@@ -581,21 +581,15 @@ public class AdsManager : MonoBehaviour
         // Show loading screen while ad is loading
         LoadingManager.OnLoadingScreenToggle?.Invoke(true);
 
-        // If ad is already ready, show immediately
-        if (interstitial != null && interstitial.IsAdReady())
-        {
-            LoadingManager.OnLoadingScreenToggle?.Invoke(false);
-            isShowingFullscreenAd = true;
-            interstitial.ShowAd();
-            interstitialRoutine = null;
-            yield break;
-        }
-
         isInterstitialLoading = true;
         interstitialLoadSuccess = false;
         interstitialLoadFailed = false;
 
         interstitial.LoadAd();
+
+#if UNITY_EDITOR
+        yield return new WaitForSecondsRealtime(1.0f);
+#endif
 
         float timer = 0f;
         const float timeout = 12f;
@@ -609,7 +603,7 @@ public class AdsManager : MonoBehaviour
         isInterstitialLoading = false;
         LoadingManager.OnLoadingScreenToggle?.Invoke(false);
 
-        if (interstitialLoadSuccess && interstitial != null && interstitial.IsAdReady())
+        if (interstitialLoadSuccess && interstitial != null)
         {
             isShowingFullscreenAd = true;
             interstitial.ShowAd();
@@ -778,21 +772,15 @@ public class AdsManager : MonoBehaviour
         // Show loading screen while ad is loading
         LoadingManager.OnLoadingScreenToggle?.Invoke(true);
 
-        // If ad is already ready, show immediately
-        if (rewarded != null && rewarded.IsAdReady())
-        {
-            LoadingManager.OnLoadingScreenToggle?.Invoke(false);
-            isShowingFullscreenAd = true;
-            rewarded.ShowAd();
-            rewardedRoutine = null;
-            yield break;
-        }
-
         isRewardedLoading = true;
         rewardedLoadSuccess = false;
         rewardedLoadFailed = false;
 
         rewarded.LoadAd();
+
+#if UNITY_EDITOR
+        yield return new WaitForSecondsRealtime(1.0f);
+#endif
 
         float timer = 0f;
         const float timeout = 12f;
@@ -806,7 +794,7 @@ public class AdsManager : MonoBehaviour
         isRewardedLoading = false;
         LoadingManager.OnLoadingScreenToggle?.Invoke(false);
 
-        if (rewardedLoadSuccess && rewarded != null && rewarded.IsAdReady())
+        if (rewardedLoadSuccess && rewarded != null)
         {
             isShowingFullscreenAd = true;
             rewarded.ShowAd();

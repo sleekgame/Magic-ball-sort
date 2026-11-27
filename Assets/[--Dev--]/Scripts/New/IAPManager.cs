@@ -137,7 +137,7 @@ public class IAPManager : MonoBehaviour, IStoreListener
 
         if (storeController == null)
         {
-            Debug.LogError("Purchase failed: IAP Manager is not initialized.");
+            Debug.LogWarning("Purchase failed: IAP Manager is not initialized.");
             StaticData.MassageAction?.Invoke("Purchase failed!");
             return;
         }
@@ -157,7 +157,7 @@ public class IAPManager : MonoBehaviour, IStoreListener
 
         if (storeController == null)
         {
-            Debug.LogError("Purchase failed: IAP Manager is not initialized.");
+            Debug.LogWarning("Purchase failed: IAP Manager is not initialized.");
             StaticData.MassageAction?.Invoke("Purchase failed!");
             return;
         }
@@ -177,7 +177,7 @@ public class IAPManager : MonoBehaviour, IStoreListener
 
         if (storeController == null)
         {
-            Debug.LogError("Purchase failed: IAP Manager is not initialized.");
+            Debug.LogWarning("Purchase failed: IAP Manager is not initialized.");
             StaticData.MassageAction?.Invoke("Purchase failed");
             return;
         }
@@ -197,7 +197,7 @@ public class IAPManager : MonoBehaviour, IStoreListener
 
         if (storeController == null)
         {
-            Debug.LogError("Purchase failed: IAP Manager is not initialized.");
+            Debug.LogWarning("Purchase failed: IAP Manager is not initialized.");
             StaticData.MassageAction?.Invoke("Purchase failed!");
             return;
         }
@@ -217,7 +217,7 @@ public class IAPManager : MonoBehaviour, IStoreListener
 
         if (storeController == null)
         {
-            Debug.LogError("Purchase failed: IAP Manager is not initialized.");
+            Debug.LogWarning("Purchase failed: IAP Manager is not initialized.");
             StaticData.MassageAction?.Invoke("Purchase failed!");
             return;
         }
@@ -239,7 +239,7 @@ public class IAPManager : MonoBehaviour, IStoreListener
 
         if (storeController == null)
         {
-            Debug.LogError("Purchase failed: IAP Manager is not initialized.");
+            Debug.LogWarning("Purchase failed: IAP Manager is not initialized.");
             StaticData.MassageAction?.Invoke("Purchase failed!");
             return;
         }
@@ -299,14 +299,14 @@ public class IAPManager : MonoBehaviour, IStoreListener
     public void OnInitializeFailed(InitializationFailureReason error)
     {
         // LevelPlayManager.Instance.lastInterstitialTime = DateTime.Now;
-        Debug.LogError("IAP Manager initialization failed: " + error.ToString());
+        Debug.LogWarning("IAP Manager initialization failed: " + error.ToString());
     }
 
     public void OnInitializeFailed(InitializationFailureReason error, string message = null)
     {
         // GameStartupManager.lastInterstitialTime = DateTime.Now;
 
-        Debug.LogError("IAP Manager initialization failed: " + error.ToString() + " - " + message);
+        Debug.LogWarning("IAP Manager initialization failed: " + error.ToString() + " - " + message);
     }
 
     public PurchaseProcessingResult ProcessPurchase(PurchaseEventArgs args)
@@ -371,7 +371,7 @@ public class IAPManager : MonoBehaviour, IStoreListener
     public void OnPurchaseFailed(Product product, PurchaseFailureReason failureReason)
     {
         // LevelPlayManager.Instance.lastInterstitialTime = DateTime.Now;
-        Debug.LogError("Purchase failed: " + product.definition.id + " - " + failureReason.ToString());
+        Debug.LogWarning("Purchase failed: " + product.definition.id + " - " + failureReason.ToString());
         StaticData.MassageAction?.Invoke("Purchase failed!");
     }
 }
