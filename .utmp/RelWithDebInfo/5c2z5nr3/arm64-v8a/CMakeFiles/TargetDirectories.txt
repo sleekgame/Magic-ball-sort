@@ -1,8 +1,0 @@
-/Users/rajdobariya/Downloads/Utsav/in-house/MagicBall/Magic-ball-sort/.utmp/RelWithDebInfo/5c2z5nr3/arm64-v8a/CMakeFiles/edit_cache.dir
-/Users/rajdobariya/Downloads/Utsav/in-house/MagicBall/Magic-ball-sort/.utmp/RelWithDebInfo/5c2z5nr3/arm64-v8a/CMakeFiles/rebuild_cache.dir
-/Users/rajdobariya/Downloads/Utsav/in-house/MagicBall/Magic-ball-sort/.utmp/RelWithDebInfo/5c2z5nr3/arm64-v8a/GameActivity/CMakeFiles/game.dir
-/Users/rajdobariya/Downloads/Utsav/in-house/MagicBall/Magic-ball-sort/.utmp/RelWithDebInfo/5c2z5nr3/arm64-v8a/GameActivity/CMakeFiles/edit_cache.dir
-/Users/rajdobariya/Downloads/Utsav/in-house/MagicBall/Magic-ball-sort/.utmp/RelWithDebInfo/5c2z5nr3/arm64-v8a/GameActivity/CMakeFiles/rebuild_cache.dir
-/Users/rajdobariya/Downloads/Utsav/in-house/MagicBall/Magic-ball-sort/.utmp/RelWithDebInfo/5c2z5nr3/arm64-v8a/FramePacing/CMakeFiles/swappywrapper.dir
-/Users/rajdobariya/Downloads/Utsav/in-house/MagicBall/Magic-ball-sort/.utmp/RelWithDebInfo/5c2z5nr3/arm64-v8a/FramePacing/CMakeFiles/edit_cache.dir
-/Users/rajdobariya/Downloads/Utsav/in-house/MagicBall/Magic-ball-sort/.utmp/RelWithDebInfo/5c2z5nr3/arm64-v8a/FramePacing/CMakeFiles/rebuild_cache.dir
